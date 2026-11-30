@@ -83,15 +83,21 @@ export async function readScoreFile(file: File | Blob): Promise<string> {
   return xml;
 }
 
-function parsePart(part: Element, name: string, warnings: string[]): ScorePart {
-  const id = part.getAttribute('id') || 'P1';
+type TempoMarkings = { element: Element; metronomes: Element[]; sounds: Element[] };
+
+function parseMeasures(
+  id: string,
+  measures: Element[],
+  warnings: string[],
+  openingTempo?: TempoMarkings[],
+): ScoreMeasure[] {
   let divisions = 1,
     beats = 4,
     beatType = 4,
     transpose = 0,
     absoluteQ = 0;
   let activeEndings: number[] = [];
-  const measures = children(part, 'measure').map((el, index): ScoreMeasure => {
+  return measures.map((el, index): ScoreMeasure => {
     let cursor = 0,
       maxEnd = 0,
       priorOnset = 0,
@@ -200,10 +206,18 @@ function parsePart(part: Element, name: string, warnings: string[]): ScorePart {
         case 'direction':
         case 'sound': {
           const sounds = item.localName === 'sound' ? [item] : all(item, 'sound');
-          const offset = item.localName === 'direction' ? num(item, 'offset') / divisions : 0;
+          const metronomes = all(item, 'metronome');
+          const offset =
+            cursor + (item.localName === 'direction' ? num(item, 'offset') / divisions : 0);
+          if (openingTempo && index === 0 && offset === 0) {
+            const numericMarks = metronomes.filter((metronome) => child(metronome, 'per-minute'));
+            const tempoSounds = sounds.filter((sound) => sound.hasAttribute('tempo'));
+            if (numericMarks.length || tempoSounds.length)
+              openingTempo.push({ element: item, metronomes: numericMarks, sounds: tempoSounds });
+          }
           for (const sound of sounds) {
             const bpm = Number(sound.getAttribute('tempo'));
-            if (bpm > 0) tempo.push({ offset: cursor + offset, bpm });
+            if (bpm > 0) tempo.push({ offset, bpm });
             if (sound.hasAttribute('segno')) m.segno = sound.getAttribute('segno') || 'segno';
             if (sound.hasAttribute('coda')) m.coda = sound.getAttribute('coda') || 'coda';
             if (sound.getAttribute('dacapo') === 'yes') m.jump = 'dc';
@@ -214,12 +228,12 @@ function parsePart(part: Element, name: string, warnings: string[]): ScorePart {
             if (sound.hasAttribute('tocoda')) m.toCoda = sound.getAttribute('tocoda') || 'coda';
             if (sound.hasAttribute('fine')) m.fine = true;
           }
-          const metro = all(item, 'metronome')[0];
+          const metro = metronomes[0];
           if (metro && !sounds.some((s) => s.hasAttribute('tempo'))) {
             let unit = noteLength[txt(metro, 'beat-unit')] || 1;
             if (child(metro, 'beat-unit-dot')) unit *= 1.5;
             const bpm = num(metro, 'per-minute') * unit;
-            if (bpm > 0) tempo.push({ offset: cursor + offset, bpm });
+            if (bpm > 0) tempo.push({ offset, bpm });
           }
           const words = all(item, 'words')
             .map((e) => txt(e))
@@ -253,7 +267,11 @@ function parsePart(part: Element, name: string, warnings: string[]): ScorePart {
     absoluteQ += m.duration;
     return m;
   });
-  return { id, name, measures };
+}
+
+function parsePart(part: Element, name: string, warnings: string[]): ScorePart {
+  const id = part.getAttribute('id') || 'P1';
+  return { id, name, measures: parseMeasures(id, children(part, 'measure'), warnings) };
 }
 
 export function expandRoute(measures: ScoreMeasure[]): ScoreOccurrence[] {
@@ -563,19 +581,24 @@ export function setOpeningTempo(xml: string, bpm: number): string {
   for (const part of parts) {
     const measure = children(part, 'measure')[0];
     if (!measure) continue;
-    for (const element of Array.from(measure.children)) {
-      if (element.localName === 'note') break;
-      if (element.localName !== 'direction' || Number(txt(element, 'offset', '0')) !== 0) continue;
-      for (const metro of all(element, 'metronome')) {
-        const parent = metro.parentNode!;
-        parent.removeChild(metro);
-        if (!parent.hasChildNodes()) element.removeChild(parent);
+    const openingTempo: TempoMarkings[] = [];
+    parseMeasures(part.getAttribute('id') || 'P1', [measure], [], openingTempo);
+    for (const { element, metronomes, sounds } of openingTempo) {
+      for (const metronome of metronomes) {
+        const directionType = metronome.parentElement!;
+        metronome.remove();
+        if (!directionType.children.length) directionType.remove();
       }
-      for (const sound of all(element, 'sound')) {
+      for (const sound of sounds) {
         sound.removeAttribute('tempo');
-        if (!sound.attributes.length && !sound.hasChildNodes()) element.removeChild(sound);
+        if (!sound.attributes.length && !sound.children.length) sound.remove();
       }
-      if (!element.children.length) measure.removeChild(element);
+      if (
+        element.localName === 'direction' &&
+        !child(element, 'direction-type') &&
+        !child(element, 'sound')
+      )
+        element.remove();
     }
     const create = (name: string) => doc.createElementNS(measure.namespaceURI, name),
       direction = create('direction'),

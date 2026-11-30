@@ -447,17 +447,10 @@ export default function App() {
   }, [change]);
   const updateScoreTempo = (bpm: number) => {
     const p = pRef.current;
-    if (
-      !p?.score ||
-      !p.scoreXml ||
-      recording ||
-      playing ||
-      busy ||
-      (!p.score.tempoMissing && bpm === p.score.tempo[0]?.bpm)
-    )
-      return;
+    if (!p?.score || !p.scoreXml || recording || playing || busy) return;
     try {
       const next = changeScoreTempo(p, bpm);
+      if (next === p) return;
       transport.seek(next.position);
       setPosition(next.position);
       change(next);

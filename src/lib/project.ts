@@ -227,7 +227,13 @@ export function editProject(
 }
 export function changeScoreTempo(project: Project, bpm: number): Project {
   if (!project.scoreXml || !project.score) throw Error('先添加乐谱 / Add a score first');
-  if (!project.score.tempoMissing && bpm === project.score.tempo[0]?.bpm) return project;
+  const opening = project.score.tempo.filter((change) => change.q === 0);
+  if (
+    !project.score.tempoMissing &&
+    opening.length &&
+    opening.every((change) => change.bpm === bpm)
+  )
+    return project;
   const snapshot = (p: Project): EditState => ({
     tracks: clone(p.tracks),
     selection: clone(p.selection),
