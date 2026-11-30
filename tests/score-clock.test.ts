@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { Blob } from 'node:buffer';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
-import { parseScore, setOpeningTempo } from '../src/lib/score';
+import { parseScore, parseXml, setOpeningTempo } from '../src/lib/score';
 import {
   newProject,
   getProject,
@@ -187,6 +187,64 @@ it('requires confirmation of missing opening tempo and preserves later written c
     { q: 2, bpm: 90 },
     { q: 4, bpm: 60 },
   ]);
+});
+it.each([
+  ['a measure-level sound', ''],
+  ['a conflicting prior edit', '<direction><sound tempo="100"/></direction>'],
+])('changes the score clock with %s', (_, priorEdit) => {
+  const source = xml.replace(
+    '<direction><sound tempo="120"/></direction>',
+    `${priorEdit}<sound tempo="120" dynamics="65"/>`,
+  );
+  const project = { ...newProject('Sound tempo'), scoreXml: source, score: parseScore(source) };
+  project.scoreMap = tempoMap(project.score);
+  const changed = changeScoreTempo(project, 100);
+  expect(changed.score?.tempo).toEqual([
+    { q: 0, bpm: 100 },
+    { q: 4, bpm: 60 },
+  ]);
+  expect(qToSeconds(4, changed.scoreMap)).toBeCloseTo(2.4);
+  const sound = parseXml(changed.scoreXml!).querySelector('measure > sound');
+  expect(sound?.getAttribute('dynamics')).toBe('65');
+  expect(sound?.hasAttribute('tempo')).toBe(false);
+  expect(undoProject(changed).scoreXml).toBe(source);
+});
+it('replaces opening marks after a grace note or with an offset back to the opening beat', () => {
+  const source = xml
+    .replace(
+      '<direction><sound tempo="120"/></direction>',
+      `<note><grace/><pitch><step>D</step><octave>4</octave></pitch><type>eighth</type></note>
+      <direction>
+        <direction-type><words>Andante</words></direction-type>
+        <direction-type>
+          <metronome><beat-unit>quarter</beat-unit><per-minute>120</per-minute></metronome>
+        </direction-type>
+        <sound tempo="120"/>
+      </direction>`,
+    )
+    .replace(
+      '<note><rest measure="yes"/><duration>4</duration></note>',
+      `<note><rest/><duration>1</duration></note>
+      <direction>
+        <direction-type>
+          <metronome><beat-unit>quarter</beat-unit><per-minute>120</per-minute></metronome>
+        </direction-type>
+        <offset sound="yes">-1</offset>
+      </direction>
+      <direction><sound tempo="90"/></direction>
+      <note><rest/><duration>3</duration></note>`,
+    );
+  const changed = setOpeningTempo(source, 100);
+  expect(parseScore(changed).tempo).toEqual([
+    { q: 0, bpm: 100 },
+    { q: 1, bpm: 90 },
+    { q: 4, bpm: 60 },
+  ]);
+  const doc = parseXml(changed);
+  expect(doc.querySelector('words')?.textContent).toBe('Andante');
+  expect(doc.querySelectorAll('measure metronome')).toHaveLength(1);
+  expect(doc.querySelectorAll('direction-type')).toHaveLength(2);
+  expect(doc.querySelector('offset')).toBeNull();
 });
 it.each([0.1, 8])(
   'round-trips a migrated %s source rate and untouched original take bytes',
