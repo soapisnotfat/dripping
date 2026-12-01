@@ -40,24 +40,25 @@ const fixture = `<score-partwise version="4.0"><part-list>
 </measure></part></score-partwise>`;
 const target = { step: 'F', alter: 1, octave: 4 };
 
-it('corrects the full written tie while preserving voice, grace, chord and concert pitch', () => {
+it('corrects the full written tie while preserving voice, grace, chords and source metadata', () => {
   const score = parseScore(fixture);
   const result = correctWrittenPitch(fixture, score, 'P1:0:3', target);
   expect(writtenPitchAt(result.xml, result.score, 'P1:0:1')).toEqual(target);
   expect(writtenPitchAt(result.xml, result.score, 'P1:0:3')).toEqual(target);
   expect(result.score.events.map((note) => [note.writtenMidi, note.midi, note.q])).toEqual([
-    [62, 60, 0],
-    [66, 64, 0],
-    [64, 62, 0],
-    [66, 64, 1],
+    [62, 62, 0],
+    [66, 66, 0],
+    [64, 64, 0],
+    [66, 66, 1],
     [null, null, 2],
   ]);
   expect(soundingEvents(result.score).map((note) => [note.midi, note.q, note.duration])).toEqual([
-    [64, 0, 2],
-    [62, 0, 1],
+    [66, 0, 2],
+    [64, 0, 1],
   ]);
   expect(parseScore(result.xml, 'P2').events).toEqual(parseScore(fixture, 'P2').events);
   const doc = new DOMParser().parseFromString(result.xml, 'application/xml');
+  expect(doc.querySelector('transpose > chromatic')?.textContent).toBe('-2');
   expect(doc.querySelector('#start > accidental')?.textContent).toBe('sharp');
   expect(doc.querySelector('#stop > accidental')).toBeNull();
   expect(doc.querySelector('#start > notations > tied')?.getAttribute('type')).toBe('start');
@@ -76,7 +77,7 @@ it('rejects a broken tie and leaves same-pitch edits out of history', () => {
   expect(() => changeNotePitch(p, 'P1:0:4', target)).toThrow('Select a pitched note');
 });
 
-it('resynthesizes a sustained transposed tie at the corrected sounding frequency', () => {
+it('resynthesizes a sustained tie at the corrected written frequency', () => {
   const p = newProject('Reference pitch');
   p.score = parseScore(fixture);
   p.scoreXml = fixture;
@@ -98,8 +99,8 @@ it('resynthesizes a sustained transposed tie at the corrected sounding frequency
     }
     return Math.hypot(a, b);
   };
-  expect(strength(p, 58)).toBeGreaterThan(10 * strength(p, 64));
-  expect(strength(corrected, 64)).toBeGreaterThan(10 * strength(corrected, 58));
+  expect(strength(p, 60)).toBeGreaterThan(10 * strength(p, 58));
+  expect(strength(corrected, 66)).toBeGreaterThan(10 * strength(corrected, 64));
 });
 
 it('persists edits and undo in portable backups with the original PDF and XML', async () => {

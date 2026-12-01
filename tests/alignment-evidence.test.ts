@@ -3,11 +3,11 @@ import { expect, it } from 'vitest';
 import { audioFeatures, alignToScore, alignToDemo, type Features } from '../src/lib/alignment';
 import { assessAlignment, assessDemoBridge } from '../src/lib/alignment-evidence';
 import { demoXml, demoPCM } from '../src/lib/demo';
-import { parseScore, setNotationInstrument } from '../src/lib/score';
+import { parseScore } from '../src/lib/score';
 import { mono } from '../src/lib/audio';
 import { tempoMap, qToSeconds } from '../src/lib/time';
 import type { Alignment } from '../src/lib/types';
-const score = parseScore(setNotationInstrument(demoXml(), 'P1', 'concert'));
+const score = parseScore(demoXml());
 const audio = demoPCM(),
   demo = audioFeatures(mono(audio.demo), 11025, 0.12),
   backing = audioFeatures(mono(audio.backing), 11025, 0.12),
@@ -128,8 +128,8 @@ it('keeps evidence tied to musical q through written tempo changes and a trimmed
   );
   expect(anchors[0].seconds).toBeLessThan(0);
   expect(result.points.map((point) => [point.q, point.midi])).toEqual([
-    [1, [65]],
-    [1.5, [62]],
+    [1, [74]],
+    [1.5, [71]],
   ]);
   expect(result.points[0].sourceSample / 48000).toBeCloseTo(0.0875, 4);
   expect(result.reasons).toContain('too-few-note-attacks');

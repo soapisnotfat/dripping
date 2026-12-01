@@ -120,7 +120,7 @@ it('retains pickup, 6/8 beat units, explicit Alto pitch and written tempo change
   expect(score.route[0].duration).toBe(0.5);
   expect(proposal.chain.length).toBeGreaterThanOrEqual(2);
   expect(Math.max(...errors(score, truth, proposal))).toBeLessThan(1 / 16);
-  expect(proposal.phrases[0].attacks[0].midi).toEqual([67]);
+  expect(proposal.phrases[0].attacks[0].midi).toEqual([76]);
 });
 it('keeps short isolated ending phrases review-only and unverified in the automatic strong map', () => {
   const score = parseScore(demoXml()),

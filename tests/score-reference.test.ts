@@ -6,18 +6,23 @@ import { expect, it, vi } from 'vitest';
 import {
   parseScore,
   setOpeningTempo,
-  setNotationInstrument,
   scorePitchDeclaration,
-  notationInstrumentChoice,
   soundingEvents,
 } from '../src/lib/score';
-import { newProject, exportProject, importProject } from '../src/lib/storage';
-import { changeNotationInstrument, undoProject } from '../src/lib/project';
+import {
+  newProject,
+  exportProject,
+  importProject,
+  getProject,
+  saveProject,
+} from '../src/lib/storage';
+import { undoProject } from '../src/lib/project';
 import {
   scoreReference,
   alignmentMapSignature,
   alignmentMatchesReference,
   reviewedDemoBasis,
+  type ScoreReference,
 } from '../src/lib/score-reference';
 import { tempoMap } from '../src/lib/time';
 vi.stubGlobal('crypto', webcrypto);
@@ -27,6 +32,13 @@ const note = (step: string, duration = 1, extra = '') =>
 const attrs =
   '<attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><key><fifths>1</fifths></key></attributes>';
 const xml = `<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part><score-part id="P2"><part-name>Other</part-name></score-part></part-list><part id="P1"><measure number="0" implicit="yes">${attrs}<direction><sound tempo="92"/></direction>${note('D')}</measure><measure number="1"><barline><repeat direction="forward"/></barline>${note('E', 3)}</measure><measure number="2">${note('G', 3)}<barline><repeat direction="backward"/></barline></measure></part><part id="P2"><measure number="0" implicit="yes">${attrs}<attributes><transpose><chromatic>-9</chromatic><diatonic>-5</diatonic></transpose></attributes>${note('B')}</measure><measure number="1">${note('C', 3)}</measure><measure number="2">${note('D', 3)}</measure></part></score-partwise>`;
+const legacyXml = xml.replace(
+  attrs,
+  attrs.replace(
+    '</attributes>',
+    '<transpose id="dripping-notation-P1"><diatonic>-5</diatonic><chromatic>-9</chromatic></transpose></attributes>',
+  ),
+);
 const project = (value = xml) => {
   const p = newProject('Reference');
   p.scoreXml = value;
@@ -34,14 +46,14 @@ const project = (value = xml) => {
   p.scoreMap = tempoMap(p.score);
   return p;
 };
-it('uses the canonical pickup and repeat route for every reference part, preserving transposition and voice', async () => {
+it('uses written pitches and the canonical pickup and repeat route for every reference part', async () => {
   const p = project(),
     reference = await scoreReference(p, true);
   expect(reference.parts.map((part) => part.id)).toEqual(['P2']);
   expect(reference.score.route.map((bar) => bar.measure)).toEqual([0, 1, 2, 1, 2]);
   expect(reference.score.events.map((note) => note.q)).toEqual([0, 1, 4, 7, 10]);
   expect(reference.score.events[0]).toMatchObject({
-    midi: 74,
+    midi: 83,
     writtenMidi: 83,
     voice: 'lead',
     staff: 1,
@@ -55,7 +67,7 @@ it('keeps reference identity through tempo-only changes and invalidates changed 
     changed = project(setOpeningTempo(xml, 140));
   expect((await scoreReference(changed)).signature).toBe(ref.signature);
   for (const value of [
-    setNotationInstrument(xml, 'P1', 'alto'),
+    legacyXml,
     xml.replace('<step>D</step>', '<step>F</step>'),
     xml.replace('<voice>lead</voice>', '<voice>other</voice>'),
     xml.replace('<repeat direction="backward"/>', ''),
@@ -73,47 +85,45 @@ it('keeps reference identity through tempo-only changes and invalidates changed 
     ]),
   );
 });
-it('uses normal omitted-transpose XML semantics while respecting explicit pitch declarations', () => {
+it('keeps the source declaration types available to alignment fingerprints', () => {
   expect(scorePitchDeclaration(xml, 'P1')).toBe('default');
-  expect(notationInstrumentChoice(xml, 'P1')).toBeNull();
-  expect(() => setNotationInstrument(xml, 'P2', 'alto')).toThrow('already declares');
+  expect(scorePitchDeclaration(xml, 'P2')).toBe('transpose');
   const concert = xml.replace('<part-list>', '<defaults><concert-score/></defaults><part-list>');
   expect(scorePitchDeclaration(concert, 'P1')).toBe('concert');
-  expect(() => setNotationInstrument(concert, 'P1', 'alto')).toThrow();
-  const forPart = xml
-    .replace('<part-list>', '<defaults><concert-score/></defaults><part-list>')
-    .replace(
-      attrs,
-      attrs.replace(
-        '</attributes>',
-        '<for-part><part-transpose><diatonic>-5</diatonic><chromatic>-9</chromatic></part-transpose></for-part></attributes>',
-      ),
-    );
+  const forPart = xml.replace(
+    attrs,
+    attrs.replace(
+      '</attributes>',
+      '<for-part><part-transpose><diatonic>-5</diatonic><chromatic>-9</chromatic></part-transpose></for-part></attributes>',
+    ),
+  );
+  expect(scorePitchDeclaration(forPart, 'P1')).toBe('for-part');
   expect(parseScore(forPart).events[0].midi).toBe(74);
-  expect(() => setNotationInstrument(forPart, 'P1', 'alto')).toThrow();
 });
-it('changes sounding pitch by metadata while retaining written notes, key, sources and undo/redo archive history', async () => {
-  const p = project(),
-    before = p.score!.events.map((note) => note.writtenMidi),
-    changed = changeNotationInstrument(p, 'alto');
-  expect(changed.score!.events[0]).toMatchObject({ writtenMidi: 74, midi: 65 });
-  expect(changed.score!.events.map((note) => note.writtenMidi)).toEqual(before);
-  expect(changed.scoreXml).toContain('<fifths>1</fifths>');
-  expect(changed.scoreXml).toContain('<diatonic>-5</diatonic><chromatic>-9</chromatic>');
-  expect(changed.assetIds).toEqual(p.assetIds);
-  expect(changed.takes).toEqual(p.takes);
-  expect(p.scoreXml).toBe(xml);
-  expect(notationInstrumentChoice(changed.scoreXml!, 'P1')).toBe('alto');
-  expect(parseScore(setNotationInstrument(changed.scoreXml!, 'P1', 'tenor')).events[0].midi).toBe(
-    60,
-  );
-  expect(parseScore(setNotationInstrument(changed.scoreXml!, 'P1', 'concert')).events[0].midi).toBe(
-    74,
-  );
-  const restored = await importProject(await exportProject(changed)),
+it('reopens and restores a legacy shifted project with written pitch and exact stored XML', async () => {
+  const p = project(legacyXml),
+    snapshot = { tracks: [], selection: null, scoreMap: p.scoreMap, partId: 'P1' };
+  p.undo = [
+    {
+      label: 'notation pitch',
+      before: { ...snapshot, scoreXml: xml },
+      after: { ...snapshot, scoreXml: legacyXml },
+    },
+  ];
+  for (const note of [...p.score!.events, ...p.score!.measures.flatMap((measure) => measure.notes)])
+    if (note.midi !== null) note.midi -= 9;
+  expect(p.score!.events[0].midi).toBe(65);
+  await saveProject(p);
+  const restored = await importProject(await exportProject(p)),
     undone = undoProject(restored);
+  for (const value of [(await getProject(p.id))!, restored, undoProject(undone, true)]) {
+    expect(value.score!.events[0]).toMatchObject({ writtenMidi: 74, midi: 74 });
+    expect(value.score!.measures[0].notes[0].midi).toBe(74);
+    expect(value.scoreXml).toBe(legacyXml);
+    expect(value.undo).toEqual(p.undo);
+  }
+  expect(undone.scoreXml).toBe(xml);
   expect(undone.score!.events[0].midi).toBe(74);
-  expect(undoProject(undone, true).score!.events[0].midi).toBe(65);
   expect(undone.referenceTrackId).toBeUndefined();
 });
 it('does not merge matching tied pitches belonging to different parts', () => {
@@ -125,11 +135,37 @@ it('does not merge matching tied pitches belonging to different parts', () => {
   ];
   expect(soundingEvents(p.score!)).toHaveLength(2);
 });
-it('will not reuse a legacy or explicitly risky missing-transpose demo as content-verified reference', async () => {
-  const unspecified = await scoreReference(
-      project(xml.replace('<part-name>Voice</part-name>', '<part-name>Alto Saxophone</part-name>')),
-    ),
-    declared = await scoreReference(project(setNotationInstrument(xml, 'P1', 'concert')));
+it('reuses unchanged legacy pitch evidence and rejects a previously shifted fingerprint', async () => {
+  const namedXml = xml.replace(
+    '<part-name>Voice</part-name>',
+    '<part-name>Alto Saxophone</part-name>',
+  );
+  const written = await scoreReference(project(namedXml)),
+    shifted = await scoreReference(project(legacyXml));
+  const legacySignature = async (reference: ScoreReference, declaration: string, shift: number) => {
+    const content = {
+      parts: ['P1'],
+      declarations: [declaration],
+      route: reference.score.route.map((bar) => [bar.measure, bar.q, bar.duration, bar.pass]),
+      notes: reference.score.events.map((note) => [
+        note.part,
+        note.measure,
+        note.q,
+        note.duration,
+        note.writtenMidi === null ? null : note.writtenMidi + shift,
+        note.voice,
+        note.staff,
+        note.grace,
+        note.tieStart,
+        note.tieStop,
+      ]),
+    };
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(JSON.stringify(content)),
+    );
+    return Buffer.from(digest).toString('hex');
+  };
   const alignment = {
     anchors: [
       { q: 0, seconds: 0 },
@@ -139,30 +175,34 @@ it('will not reuse a legacy or explicitly risky missing-transpose demo as conten
     status: 'accepted' as const,
     warnings: [],
   };
-  expect(alignmentMatchesReference(alignment, declared)).toBe(false);
+  expect(alignmentMatchesReference(alignment, written)).toBe(false);
   const withRef = {
     ...alignment,
     reference: {
       kind: 'score-part' as const,
-      scoreSignature: unspecified.signature,
+      scoreSignature: await legacySignature(written, 'unspecified', 0),
       partIds: ['P1'],
       pitch: 'unspecified' as const,
       sampleRate: 48000,
     },
   };
-  expect(alignmentMatchesReference(withRef, unspecified)).toBe(false);
+  expect(alignmentMatchesReference(withRef, written)).toBe(true);
   expect(
     alignmentMatchesReference(
       {
         ...withRef,
-        reference: { ...withRef.reference, scoreSignature: declared.signature, pitch: 'xml' },
+        reference: {
+          ...withRef.reference,
+          scoreSignature: await legacySignature(shifted, 'transpose', -9),
+          pitch: 'xml',
+        },
       },
-      declared,
+      shifted,
     ),
-  ).toBe(true);
+  ).toBe(false);
 });
 it('round-trips provenance and decoded-source cues through backup, rejecting malformed evidence', async () => {
-  const p = project(setNotationInstrument(xml, 'P1', 'alto')),
+  const p = project(legacyXml),
     ref = await scoreReference(p),
     alignment = {
       anchors: [
@@ -224,14 +264,15 @@ it.each(['Piano', 'Flute', 'Violin', 'Voice'])(
     expect(reference.score.events[0]).toMatchObject({ writtenMidi: 74, midi: 74 });
   },
 );
-it('requires review only for an explicitly named transposing instrument with no pitch declaration', async () => {
+it('uses written pitch for a named transposing instrument with no pitch declaration', async () => {
   const value = xml.replace(
     '<part-name>Voice</part-name>',
     '<part-name>Alto Saxophone</part-name>',
   );
   expect(scorePitchDeclaration(value, 'P1')).toBe('unspecified');
-  expect((await scoreReference(project(value))).pitch).toBe('unspecified');
-  expect(parseScore(setNotationInstrument(value, 'P1', 'alto')).events[0].midi).toBe(65);
+  const reference = await scoreReference(project(value));
+  expect(reference.pitch).toBe('xml');
+  expect(reference.score.events[0]).toMatchObject({ writtenMidi: 74, midi: 74 });
 });
 
 it('reuses an accepted current manual demo map without claiming automatic whole-note confirmation', async () => {

@@ -2367,31 +2367,6 @@ button[aria-pressed='true'] {
 .trim-handle {
   width: 24px;
 }
-.score-pitch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 6px 20px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.score-pitch label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.score-pitch select {
-  max-width: 100%;
-  font-size: 11px;
-}
-.score-pitch small {
-  line-height: 1.5;
-}
-.modal .score-pitch {
-  padding: 8px 0;
-}
 .alignment-reference {
   color: var(--muted);
   font-size: 11px;

@@ -54,14 +54,14 @@ describe('MusicXML musical structure', () => {
     expect(score.route.map((m) => m.number)).toEqual(['1', '2', '1', '3']);
     expect(score.totalQ).toBe(16);
   });
-  it('keeps written and sounding pitch distinct for transposing instruments', () => {
+  it('plays the written pitch with an explicit transposition declaration', () => {
     const score = parseScore(
       wrap(
         `<measure>${attrs}<attributes><transpose><chromatic>-9</chromatic></transpose></attributes>${note(24)}</measure>`,
       ),
     );
     expect(score.events[0].writtenMidi).toBe(60);
-    expect(score.events[0].midi).toBe(51);
+    expect(score.events[0].midi).toBe(60);
   });
   it('validates malformed XML and disallows external entities', () => {
     expect(() => parseScore('<broken>')).toThrow();
