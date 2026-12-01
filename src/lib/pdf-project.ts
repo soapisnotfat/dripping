@@ -15,14 +15,61 @@ export async function pdfFiles(project: Project): Promise<File[]> {
     }),
   );
 }
-export async function pdfRecognitionGaps(projectId: string, auditAssetId: string) {
+
+export type PdfSourceRegion = { left: number; top: number; width: number; height: number };
+export type PdfRecognitionGaps = {
+  skipped: number[];
+  partial: number[];
+  regions: ReadonlyMap<number, PdfSourceRegion[]>;
+};
+
+function staffRegions(boxes: unknown, raster: unknown): PdfSourceRegion[] {
+  const { width, height } = (raster ?? {}) as { width?: unknown; height?: unknown };
+  if (
+    !Array.isArray(boxes) ||
+    typeof width !== 'number' ||
+    !Number.isFinite(width) ||
+    width <= 0 ||
+    typeof height !== 'number' ||
+    !Number.isFinite(height) ||
+    height <= 0
+  )
+    return [];
+  return boxes.flatMap((box: unknown) => {
+    if (!Array.isArray(box)) return [];
+    const bounds: unknown[] = box.slice(0, 4);
+    if (
+      bounds.length !== 4 ||
+      !bounds.every((n): n is number => typeof n === 'number' && Number.isFinite(n))
+    )
+      return [];
+    const [left, top, right, bottom] = bounds;
+    if (left < 0 || top < 0 || right > width || bottom > height || left >= right || top >= bottom)
+      return [];
+    // The preview can use a smaller raster of the same PDF page.
+    return [
+      {
+        left: left / width,
+        top: top / height,
+        width: (right - left) / width,
+        height: (bottom - top) / height,
+      },
+    ];
+  });
+}
+
+export async function pdfRecognitionGaps(
+  projectId: string,
+  auditAssetId: string,
+): Promise<PdfRecognitionGaps> {
   const asset = await getAsset(auditAssetId);
   if (asset.projectId !== projectId) throw Error('PDF conversion audit project mismatch');
   const audit: { pages?: unknown[]; recognition?: { metadata?: unknown[] } } | null = JSON.parse(
     await asset.blob.text(),
   );
+  const regions = new Map<number, PdfSourceRegion[]>();
   if (!Array.isArray(audit?.pages) || !Array.isArray(audit.recognition?.metadata))
-    return { skipped: [], partial: [] };
+    return { skipped: [], partial: [], regions };
   const skipped = new Set<number>(),
     partial = new Set<number>();
   for (const record of audit.recognition.metadata) {
@@ -31,6 +78,7 @@ export async function pdfRecognitionGaps(projectId: string, auditAssetId: string
       status?: string;
       source?: string;
       page?: number;
+      unmatched?: unknown;
     } | null;
     if (
       item?.source !== 'horizontal-five-line-image' ||
@@ -42,11 +90,18 @@ export async function pdfRecognitionGaps(projectId: string, auditAssetId: string
       continue;
     // The staff-evidence fallback runs only when the Worker returned no layout for the page.
     if (item.kind === 'staff-evidence') skipped.add(item.page + 1);
-    if (item.kind === 'staff-coverage' && item.status === 'partial') partial.add(item.page + 1);
+    if (item.kind === 'staff-coverage' && item.status === 'partial') {
+      const page = item.page + 1;
+      partial.add(page);
+      const boxes = staffRegions(item.unmatched, audit.pages[item.page]);
+      if (boxes.length) regions.set(page, [...(regions.get(page) ?? []), ...boxes]);
+    }
   }
+  for (const page of skipped) regions.delete(page);
   return {
     skipped: [...skipped].sort((a, b) => a - b),
     partial: [...partial].filter((page) => !skipped.has(page)).sort((a, b) => a - b),
+    regions,
   };
 }
 

@@ -1,52 +1,79 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale, Project } from '../lib/types';
 import { pdfFiles, pdfRecognitionGaps } from '../lib/pdf-project';
+import type { PdfRecognitionGaps, PdfSourceRegion } from '../lib/pdf-project';
 import type { ConversionProgress, PreviewPage } from '../lib/pdf-import';
 
-export function PdfRecognitionNotice({
-  projectId,
-  auditAssetId,
-  locale,
-}: {
-  projectId: string;
-  auditAssetId: string;
-  locale: Locale;
-}) {
-  const [{ skipped, partial }, setGaps] = useState<{ skipped: number[]; partial: number[] }>({
-    skipped: [],
-    partial: [],
-  });
+export function usePdfRecognitionReview(projectId?: string, auditAssetId?: string) {
+  const [review, setReview] = useState<{
+    projectId: string;
+    auditAssetId: string;
+    gaps: PdfRecognitionGaps;
+  }>();
   useEffect(() => {
+    if (!projectId || !auditAssetId) return;
     let active = true;
     void pdfRecognitionGaps(projectId, auditAssetId)
       .then((gaps) => {
-        if (active) setGaps(gaps);
+        if (active) setReview({ projectId, auditAssetId, gaps });
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, [projectId, auditAssetId]);
+  return review?.projectId === projectId && review?.auditAssetId === auditAssetId
+    ? review?.gaps
+    : undefined;
+}
+
+export function PdfRecognitionNotice({
+  gaps: { skipped, partial },
+  locale,
+  onOpenPage,
+}: {
+  gaps: PdfRecognitionGaps;
+  locale: Locale;
+  onOpenPage: (page: number) => void;
+}) {
+  const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
   if (!skipped.length && !partial.length) return null;
+  const pageButtons = (pages: number[]) =>
+    pages.map((page, index) => (
+      <Fragment key={page}>
+        {index > 0 && t('、', ', ')}
+        <button
+          type="button"
+          className="pdf-page-button"
+          aria-label={t(`查看原 PDF 第 ${page} 页`, `View original PDF page ${page}`)}
+          onClick={() => onOpenPage(page)}
+        >
+          {page}
+        </button>
+      </Fragment>
+    ));
   return (
     <div className="score-notes" role="status">
       {!!skipped.length && (
         <div>
-          {locale === 'zh'
-            ? `未能在原 PDF 的第 ${skipped.join('、')} 页识别出乐谱。`
-            : `No music was recognized on PDF ${skipped.length === 1 ? 'page' : 'pages'} ${skipped.join(', ')}.`}
+          {t(
+            '未能在原 PDF 的第 ',
+            `No music was recognized on PDF ${skipped.length === 1 ? 'page' : 'pages'} `,
+          )}
+          {pageButtons(skipped)}
+          {t(' 页识别出乐谱。', '.')}
         </div>
       )}
       {!!partial.length && (
         <div>
-          {locale === 'zh'
-            ? `PDF 第 ${partial.join('、')} 页的部分谱表可能未识别。`
-            : `Some staves may be missing from the recognized score on PDF ${partial.length === 1 ? 'page' : 'pages'} ${partial.join(', ')}.`}
+          {t(
+            'PDF 第 ',
+            `Some staves may be missing from the recognized score on PDF ${partial.length === 1 ? 'page' : 'pages'} `,
+          )}
+          {pageButtons(partial)}
+          {t(' 页的部分谱表可能未识别。', '.')}
         </div>
       )}
-      <div>
-        {locale === 'zh' ? '请查看原 PDF 确认这些页。' : 'Check these pages in the original PDF.'}
-      </div>
     </div>
   );
 }
@@ -55,6 +82,10 @@ export function PdfSource({
   project,
   locale,
   zoom,
+  page,
+  onPageChange,
+  regions,
+  reviewJump,
   progress,
   onRecognize,
   onCancel,
@@ -62,6 +93,10 @@ export function PdfSource({
   project: Project;
   locale: Locale;
   zoom: number;
+  page: number;
+  onPageChange: (page: number) => void;
+  regions?: ReadonlyMap<number, PdfSourceRegion[]>;
+  reviewJump: number;
   progress?: ConversionProgress;
   onRecognize: () => void;
   onCancel: () => void;
@@ -71,17 +106,17 @@ export function PdfSource({
   const [pages, setPages] = useState<
       { url: string; page: number; fileIndex: number; pageCount: number }[]
     >([]),
-    [page, setPage] = useState(0),
     [previewError, setPreviewError] = useState(''),
     [previewAttempt, setPreviewAttempt] = useState(0),
     [loading, setLoading] = useState(true);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const key = (source?.assetIds || project.scoreConversion?.originalAssetIds || []).join(',');
   useEffect(() => {
     const controller = new AbortController(),
       urls = new Map<string, string>();
     let active = true;
     setPages([]);
-    setPage(0);
     setLoading(true);
     setPreviewError('');
     const append = (item: PreviewPage) => {
@@ -145,7 +180,17 @@ export function PdfSource({
     known && !resourceComplete
       ? Math.min(100, Math.round(((progress!.done || 0) / progress!.total!) * 100))
       : undefined;
-  const item = pages[Math.min(page, pages.length - 1)];
+  const visiblePage = loading || !pages.length ? page : Math.min(page, pages.length);
+  const item = pages[visiblePage - 1];
+  const pageRegions = regions?.get(visiblePage);
+  const scrollToStaff = useCallback(() => {
+    const preview = previewRef.current,
+      height = imageRef.current?.clientHeight;
+    if (!preview || !height || !pageRegions?.length) return;
+    const firstTop = pageRegions.reduce((top, region) => Math.min(top, region.top), 1);
+    preview.scrollTop = firstTop * height - preview.clientHeight / 3;
+  }, [pageRegions]);
+  useEffect(scrollToStaff, [scrollToStaff, reviewJump]);
   return (
     <div className="pdf-source">
       {!project.score && (
@@ -207,36 +252,63 @@ export function PdfSource({
       )}
       <div className="pdf-preview-toolbar">
         <strong>{t('原 PDF', 'Original PDF')}</strong>
-        {pages.length > 0 && (
+        {item && (
           <>
             <button
-              disabled={page === 0}
+              disabled={visiblePage === 1}
               aria-label={t('上一页 PDF', 'Previous PDF page')}
-              onClick={() => setPage(Math.max(0, page - 1))}
+              onClick={() => onPageChange(visiblePage - 1)}
             >
               ‹
             </button>
-            <span>
-              {page + 1} / {loading ? `${pages.length}+` : pages.length}
+            <span role="status">
+              {visiblePage} / {loading ? `${pages.length}+` : pages.length}
             </span>
             <button
-              disabled={page >= pages.length - 1}
+              disabled={visiblePage >= pages.length}
               aria-label={t('下一页 PDF', 'Next PDF page')}
-              onClick={() => setPage(Math.min(pages.length - 1, page + 1))}
+              onClick={() => onPageChange(visiblePage + 1)}
             >
               ›
             </button>
           </>
         )}
-        {loading && <span role="status">{t('加载原谱…', 'Loading original…')}</span>}
+        {loading && (
+          <span role="status">
+            {!item && page > 1
+              ? t(`正在加载原 PDF 第 ${page} 页…`, `Loading original PDF page ${page}…`)
+              : t('加载原谱…', 'Loading original…')}
+          </span>
+        )}
       </div>
+      {item && !!pageRegions?.length && (
+        <p className="pdf-review-note" role="status">
+          {t('框内谱表可能未被识别。', 'Outlined staves may be missing from the recognized score.')}
+        </p>
+      )}
       {item && (
-        <div className="pdf-preview">
-          <img
-            style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
-            src={item.url}
-            alt={t('原 PDF 第', 'Original PDF page ') + (page + 1) + (locale === 'zh' ? ' 页' : '')}
-          />
+        <div className="pdf-preview" key={visiblePage} ref={previewRef}>
+          <div className="pdf-preview-page" style={{ width: `${zoom * 100}%` }}>
+            <img
+              ref={imageRef}
+              src={item.url}
+              alt={t(`原 PDF 第 ${visiblePage} 页`, `Original PDF page ${visiblePage}`)}
+              onLoad={scrollToStaff}
+            />
+            {pageRegions?.map(({ left, top, width, height }, index) => (
+              <span
+                aria-hidden="true"
+                className="pdf-staff-outline"
+                key={index}
+                style={{
+                  left: `${left * 100}%`,
+                  top: `${top * 100}%`,
+                  width: `${width * 100}%`,
+                  height: `${height * 100}%`,
+                }}
+              />
+            ))}
+          </div>
         </div>
       )}
       {previewError && (
