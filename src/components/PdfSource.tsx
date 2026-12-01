@@ -28,16 +28,16 @@ export function usePdfRecognitionReview(projectId?: string, auditAssetId?: strin
 }
 
 export function PdfRecognitionNotice({
-  gaps: { skipped, partial },
+  gaps: { skipped, partial, tuplets },
   locale,
   onOpenPage,
 }: {
   gaps: PdfRecognitionGaps;
   locale: Locale;
-  onOpenPage: (page: number) => void;
+  onOpenPage: (page: number, glyph?: PdfSourceRegion) => void;
 }) {
   const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
-  if (!skipped.length && !partial.length) return null;
+  if (!skipped.length && !partial.length && !tuplets.length) return null;
   const pageButtons = (pages: number[]) =>
     pages.map((page, index) => (
       <Fragment key={page}>
@@ -74,6 +74,27 @@ export function PdfRecognitionNotice({
           {t(' 页的部分谱表可能未识别。', '.')}
         </div>
       )}
+      {!!tuplets.length && (
+        <div>
+          {t('核对识别时自动调整的连音符。', 'Review tuplets adjusted during import.')}
+          <ul>
+            {tuplets.map(({ page, measure, actual, normal, region }, index) => (
+              <li key={index}>
+                <button
+                  type="button"
+                  className="pdf-page-button"
+                  onClick={() => onOpenPage(page, region)}
+                >
+                  {t(
+                    `PDF 第 ${page} 页，第 ${measure} 小节，${actual}:${normal} 连音符`,
+                    `PDF page ${page}, measure ${measure}, ${actual}:${normal} tuplet`,
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -85,7 +106,7 @@ export function PdfSource({
   page,
   onPageChange,
   regions,
-  reviewJump,
+  reviewTarget,
   progress,
   onRecognize,
   onCancel,
@@ -96,7 +117,7 @@ export function PdfSource({
   page: number;
   onPageChange: (page: number) => void;
   regions?: ReadonlyMap<number, PdfSourceRegion[]>;
-  reviewJump: number;
+  reviewTarget?: { page: number; glyph?: PdfSourceRegion };
   progress?: ConversionProgress;
   onRecognize: () => void;
   onCancel: () => void;
@@ -111,6 +132,7 @@ export function PdfSource({
     [loading, setLoading] = useState(true);
   const previewRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const glyphRef = useRef<HTMLSpanElement>(null);
   const key = (source?.assetIds || project.scoreConversion?.originalAssetIds || []).join(',');
   useEffect(() => {
     const controller = new AbortController(),
@@ -183,14 +205,19 @@ export function PdfSource({
   const visiblePage = loading || !pages.length ? page : Math.min(page, pages.length);
   const item = pages[visiblePage - 1];
   const pageRegions = regions?.get(visiblePage);
-  const scrollToStaff = useCallback(() => {
+  const glyph = reviewTarget?.page === visiblePage ? reviewTarget.glyph : undefined;
+  const scrollToOutline = useCallback(() => {
     const preview = previewRef.current,
       height = imageRef.current?.clientHeight;
-    if (!preview || !height || !pageRegions?.length) return;
-    const firstTop = pageRegions.reduce((top, region) => Math.min(top, region.top), 1);
-    preview.scrollTop = firstTop * height - preview.clientHeight / 3;
-  }, [pageRegions]);
-  useEffect(scrollToStaff, [scrollToStaff, reviewJump]);
+    if (!preview || !height) return;
+    if (glyph) {
+      glyphRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else if (pageRegions?.length) {
+      const firstTop = pageRegions.reduce((top, region) => Math.min(top, region.top), 1);
+      preview.scrollTop = firstTop * height - preview.clientHeight / 3;
+    }
+  }, [glyph, pageRegions]);
+  useEffect(scrollToOutline, [scrollToOutline, reviewTarget]);
   return (
     <div className="pdf-source">
       {!project.score && (
@@ -281,9 +308,17 @@ export function PdfSource({
           </span>
         )}
       </div>
-      {item && !!pageRegions?.length && (
+      {item && (glyph || !!pageRegions?.length) && (
         <p className="pdf-review-note" role="status">
-          {t('框内谱表可能未被识别。', 'Outlined staves may be missing from the recognized score.')}
+          {glyph
+            ? t(
+                '框内是用于调整连音符的原谱数字。',
+                'The outline marks the printed digit used for the tuplet adjustment.',
+              )
+            : t(
+                '框内谱表可能未被识别。',
+                'Outlined staves may be missing from the recognized score.',
+              )}
         </p>
       )}
       {item && (
@@ -293,18 +328,20 @@ export function PdfSource({
               ref={imageRef}
               src={item.url}
               alt={t(`原 PDF 第 ${visiblePage} 页`, `Original PDF page ${visiblePage}`)}
-              onLoad={scrollToStaff}
+              onLoad={scrollToOutline}
             />
-            {pageRegions?.map(({ left, top, width, height }, index) => (
+            {(glyph ? [glyph] : pageRegions)?.map(({ left, top, width, height }, index) => (
               <span
                 aria-hidden="true"
                 className="pdf-staff-outline"
                 key={index}
+                ref={glyph ? glyphRef : undefined}
                 style={{
                   left: `${left * 100}%`,
                   top: `${top * 100}%`,
                   width: `${width * 100}%`,
                   height: `${height * 100}%`,
+                  scrollMargin: glyph ? 8 : undefined,
                 }}
               />
             ))}

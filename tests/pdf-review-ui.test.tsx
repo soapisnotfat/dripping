@@ -71,6 +71,19 @@ function fixture(name: string, fileCount: number) {
             },
             { kind: 'staff-evidence', source, page: 3 },
           ],
+          tupletsApplied:
+            fileCount > 1
+              ? [
+                  {
+                    kind: 'printed-tuplet',
+                    page: 1,
+                    number: '2',
+                    actual: 5,
+                    normal: 4,
+                    evidence: { box: [60, 140, 70, 160] },
+                  },
+                ]
+              : [],
         },
       }),
     ),
@@ -79,7 +92,7 @@ function fixture(name: string, fileCount: number) {
   return project;
 }
 
-it('jumps from warnings to the requested original PDF page as previews stream', async () => {
+it('opens streamed PDF pages and the selected source glyph from the import review', async () => {
   const first = fixture('First PDF', 2);
   fixture('Second PDF', 1);
   const previews: { onPage: (page: PreviewPage) => void; signal: AbortSignal }[] = [];
@@ -160,11 +173,23 @@ it('jumps from warnings to the requested original PDF page as previews stream', 
     const preview = host.querySelector<HTMLDivElement>('.pdf-preview')!;
     Object.defineProperty(preview, 'clientHeight', { value: 600 });
     Object.defineProperty(image(), 'clientHeight', { value: 1000 });
+    const revealGlyph = vi.fn();
+    Object.defineProperty(outline, 'scrollIntoView', { value: revealGlyph });
     act(() => image()!.dispatchEvent(new Event('load')));
     expect(preview.scrollTop).toBe(200);
     preview.scrollTop = 0;
     act(() => jump(2).click());
     expect(preview.scrollTop).toBe(200);
+    const tuplet = () => button('PDF page 2, measure 2, 5:4 tuplet');
+    act(() => tuplet().click());
+    expect(outline.style.left).toBe('60%');
+    expect(outline.style.top).toBe('70%');
+    expect(revealGlyph).toHaveBeenCalledTimes(1);
+    act(() => tuplet().click());
+    expect(revealGlyph).toHaveBeenCalledTimes(2);
+    expect(revealGlyph).toHaveBeenLastCalledWith({ block: 'nearest', inline: 'nearest' });
+    act(() => jump(2).click());
+    expect(outline.style.top).toBe('40%');
     act(() => button('Next PDF page').click());
     expect(image()?.getAttribute('alt')).toBe('Original PDF page 3');
     expect(host.querySelector('.pdf-staff-outline')).toBeNull();
@@ -180,6 +205,7 @@ it('jumps from warnings to the requested original PDF page as previews stream', 
     );
     expect(previews[0].signal.aborted).toBe(true);
     expect(image()).toBeNull();
+    expect(tuplet()).toBeUndefined();
     await act(async () => button('View original PDF').click());
     publish(1, 0, 1);
     expect(image()?.getAttribute('alt')).toBe('Original PDF page 1');

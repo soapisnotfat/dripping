@@ -17,13 +17,21 @@ export async function pdfFiles(project: Project): Promise<File[]> {
 }
 
 export type PdfSourceRegion = { left: number; top: number; width: number; height: number };
+type AppliedPdfTuplet = {
+  page: number;
+  measure: string;
+  actual: number;
+  normal: number;
+  region: PdfSourceRegion;
+};
 export type PdfRecognitionGaps = {
   skipped: number[];
   partial: number[];
   regions: ReadonlyMap<number, PdfSourceRegion[]>;
+  tuplets: AppliedPdfTuplet[];
 };
 
-function staffRegions(boxes: unknown, raster: unknown): PdfSourceRegion[] {
+function sourceRegions(boxes: unknown, raster: unknown): PdfSourceRegion[] {
   const { width, height } = (raster ?? {}) as { width?: unknown; height?: unknown };
   if (
     !Array.isArray(boxes) ||
@@ -64,15 +72,19 @@ export async function pdfRecognitionGaps(
 ): Promise<PdfRecognitionGaps> {
   const asset = await getAsset(auditAssetId);
   if (asset.projectId !== projectId) throw Error('PDF conversion audit project mismatch');
-  const audit: { pages?: unknown[]; recognition?: { metadata?: unknown[] } } | null = JSON.parse(
-    await asset.blob.text(),
-  );
+  const audit: {
+    pages?: unknown[];
+    recognition?: { metadata?: unknown[]; tupletsApplied?: unknown[] };
+  } | null = JSON.parse(await asset.blob.text());
   const regions = new Map<number, PdfSourceRegion[]>();
-  if (!Array.isArray(audit?.pages) || !Array.isArray(audit.recognition?.metadata))
-    return { skipped: [], partial: [], regions };
+  const tuplets: AppliedPdfTuplet[] = [];
+  if (!Array.isArray(audit?.pages)) return { skipped: [], partial: [], regions, tuplets };
+  const { pages, recognition } = audit;
+  const validPage = (page: unknown): page is number =>
+    typeof page === 'number' && Number.isInteger(page) && page >= 0 && page < pages.length;
   const skipped = new Set<number>(),
     partial = new Set<number>();
-  for (const record of audit.recognition.metadata) {
+  for (const record of Array.isArray(recognition?.metadata) ? recognition.metadata : []) {
     const item = record as {
       kind?: string;
       status?: string;
@@ -80,28 +92,57 @@ export async function pdfRecognitionGaps(
       page?: number;
       unmatched?: unknown;
     } | null;
-    if (
-      item?.source !== 'horizontal-five-line-image' ||
-      typeof item.page !== 'number' ||
-      !Number.isInteger(item.page) ||
-      item.page < 0 ||
-      item.page >= audit.pages.length
-    )
-      continue;
+    if (item?.source !== 'horizontal-five-line-image' || !validPage(item.page)) continue;
     // The staff-evidence fallback runs only when the Worker returned no layout for the page.
     if (item.kind === 'staff-evidence') skipped.add(item.page + 1);
     if (item.kind === 'staff-coverage' && item.status === 'partial') {
       const page = item.page + 1;
       partial.add(page);
-      const boxes = staffRegions(item.unmatched, audit.pages[item.page]);
+      const boxes = sourceRegions(item.unmatched, pages[item.page]);
       if (boxes.length) regions.set(page, [...(regions.get(page) ?? []), ...boxes]);
     }
+  }
+  for (const record of Array.isArray(recognition?.tupletsApplied)
+    ? recognition.tupletsApplied
+    : []) {
+    const item = record as {
+      kind?: string;
+      page?: number;
+      number?: string;
+      actual?: number;
+      normal?: number;
+      evidence?: { box?: unknown };
+    } | null;
+    if (
+      item?.kind !== 'printed-tuplet' ||
+      !validPage(item.page) ||
+      skipped.has(item.page + 1) ||
+      typeof item.number !== 'string' ||
+      !item.number.trim() ||
+      typeof item.actual !== 'number' ||
+      !Number.isInteger(item.actual) ||
+      item.actual < 1 ||
+      typeof item.normal !== 'number' ||
+      !Number.isInteger(item.normal) ||
+      item.normal < 1
+    )
+      continue;
+    const [region] = sourceRegions([item.evidence?.box], pages[item.page]);
+    if (region)
+      tuplets.push({
+        page: item.page + 1,
+        measure: item.number,
+        actual: item.actual,
+        normal: item.normal,
+        region,
+      });
   }
   for (const page of skipped) regions.delete(page);
   return {
     skipped: [...skipped].sort((a, b) => a - b),
     partial: [...partial].filter((page) => !skipped.has(page)).sort((a, b) => a - b),
     regions,
+    tuplets,
   };
 }
 
