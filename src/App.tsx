@@ -88,7 +88,8 @@ export default function App() {
     [error, setError] = useState(''),
     [saved, setSaved] = useState('saved'),
     [ready, setReady] = useState(false);
-  const [viewPdf, setViewPdf] = useState(false);
+  const [viewPdf, setViewPdf] = useState(false),
+    [pdfPage, setPdfPage] = useState(1);
   const [zoom, setZoom] = useState(0.9),
     [scale, setScale] = useState(42),
     [followScore, setFollowScore] = useState(true),
@@ -256,6 +257,10 @@ export default function App() {
       p = normalized;
       clearTimeout(saveTimer.current);
       transport.reset();
+      if (prior?.id !== p.id) {
+        setViewPdf(false);
+        setPdfPage(1);
+      }
       pRef.current = p;
       setProject(p);
       setPosition(p.position);
@@ -357,7 +362,6 @@ export default function App() {
       }
     }
   };
-  useEffect(() => setViewPdf(false), [project?.id]);
   useEffect(() => {
     const key = project?.pdfSource ? `${project.id}:${project.pdfSource.id}` : null;
     if (key && pdfAuto.current === key) void startPdfRecognition();
@@ -1386,13 +1390,20 @@ export default function App() {
                 auditAssetId={project.scoreConversion.auditAssetId}
                 projectId={project.id}
                 locale={locale}
+                onOpenPage={(page) => {
+                  setPdfPage(page);
+                  setViewPdf(true);
+                }}
               />
             )}
             {(project.pdfSource || project.scoreConversion) && project.score && (
               <button
                 className="pdf-view-toggle"
                 aria-pressed={viewPdf}
-                onClick={() => setViewPdf(!viewPdf)}
+                onClick={() => {
+                  setPdfPage(1);
+                  setViewPdf(!viewPdf);
+                }}
               >
                 {viewPdf
                   ? t('查看识别谱面', 'View recognized score')
@@ -1401,9 +1412,12 @@ export default function App() {
             )}
             {(project.pdfSource || project.scoreConversion) && (!project.score || viewPdf) ? (
               <PdfSource
+                key={project.id}
                 project={project}
                 locale={locale}
                 zoom={zoom / 0.9}
+                page={pdfPage}
+                onPageChange={setPdfPage}
                 progress={
                   pdfActivity?.projectId === project.id &&
                   pdfActivity.sourceId === project.pdfSource?.id
