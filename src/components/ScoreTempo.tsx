@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '../lib/types';
 
+const validTempo = (bpm: number) => bpm >= 20 && bpm <= 400;
+
 export function ScoreTempo({
   bpm,
   missing,
@@ -23,14 +25,7 @@ export function ScoreTempo({
   const submit = (value: string) => {
     clearTimeout(timer.current);
     const next = Number(value);
-    if (
-      !latest.current.disabled &&
-      value.trim() &&
-      Number.isInteger(next) &&
-      next >= 20 &&
-      next <= 400
-    )
-      latest.current.onTempo(next);
+    if (!latest.current.disabled && validTempo(next)) latest.current.onTempo(next);
   };
   useEffect(() => {
     if (!focused.current) setDraft(missing ? '' : String(bpm));
@@ -39,8 +34,7 @@ export function ScoreTempo({
     if (disabled) clearTimeout(timer.current);
     return () => clearTimeout(timer.current);
   }, [disabled]);
-  const invalid =
-    draft !== '' && (!Number.isInteger(Number(draft)) || Number(draft) < 20 || Number(draft) > 400);
+  const invalid = draft !== '' && !validTempo(Number(draft));
   return (
     <div className="score-tempo">
       <label>
@@ -50,7 +44,7 @@ export function ScoreTempo({
           type="number"
           min="20"
           max="400"
-          step="1"
+          step="any"
           value={draft}
           disabled={disabled}
           aria-describedby={missing || invalid ? 'score-tempo-help' : undefined}

@@ -77,3 +77,18 @@ it('commits valid missing tempo on blur immediately and cancels a pending change
   expect(onTempo).toHaveBeenCalledTimes(1);
   expect(input().disabled).toBe(true);
 });
+
+it('displays and accepts fractional score tempos', () => {
+  const onTempo = vi.fn();
+  act(() =>
+    root.render(
+      <ScoreTempo bpm={86.625} missing={false} disabled={false} locale="en" onTempo={onTempo} />,
+    ),
+  );
+  expect(input().value).toBe('86.625');
+  expect(input().validity.valid).toBe(true);
+  expect(input().getAttribute('aria-describedby')).toBeNull();
+  fill('45.75');
+  act(() => vi.advanceTimersByTime(350));
+  expect(onTempo).toHaveBeenCalledExactlyOnceWith(45.75);
+});

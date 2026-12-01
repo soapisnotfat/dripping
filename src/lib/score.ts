@@ -230,9 +230,9 @@ function parseMeasures(
           }
           const metro = metronomes[0];
           if (metro && !sounds.some((s) => s.hasAttribute('tempo'))) {
-            let unit = noteLength[txt(metro, 'beat-unit')] || 1;
-            if (child(metro, 'beat-unit-dot')) unit *= 1.5;
-            const bpm = num(metro, 'per-minute') * unit;
+            const unit = noteLength[txt(metro, 'beat-unit')] || 1;
+            const dots = children(metro, 'beat-unit-dot').length;
+            const bpm = num(metro, 'per-minute') * unit * (2 - 2 ** -dots);
             if (bpm > 0) tempo.push({ offset, bpm });
           }
           const words = all(item, 'words')
