@@ -12,6 +12,15 @@ const attrs =
 const note = (duration: number, extra = '') =>
   `<note><pitch><step>C</step><octave>4</octave></pitch><duration>${duration}</duration>${extra}</note>`;
 describe('MusicXML musical structure', () => {
+  it('uses both augmentation dots in the metronome tempo when no playback tempo is supplied', () => {
+    const score = parseScore(
+      wrap(`<measure>${attrs}<direction><direction-type><metronome>
+        <beat-unit>eighth</beat-unit><beat-unit-dot/><beat-unit-dot/><per-minute>99</per-minute>
+      </metronome></direction-type></direction>${note(24)}</measure>`),
+    );
+    expect(score.tempo).toEqual([{ q: 0, bpm: 86.625 }]);
+    expect(qToSeconds(4, tempoMap(score))).toBeCloseTo(240 / 86.625);
+  });
   it('retains multi-measure rests and meter changes without shifting following measures', () => {
     const score = parseScore(demoXml());
     expect(score.measures).toHaveLength(16);
