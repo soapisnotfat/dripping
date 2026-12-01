@@ -2,6 +2,7 @@
 
 import argparse
 from base64 import b64encode
+from collections import defaultdict
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -11,12 +12,14 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 from browser import REPO, launch, read_crops, recognize, serve_sdk
+from expanded import compare_printed_marks, validate_holdout_compositions
 from suite import FIXTURES, compare_baseline, compare_marks, compare_score, digest, load_manifest
 
 CORPORA = {
     'regression': FIXTURES,
     'woodwind': FIXTURES.with_name('omr-woodwind'),
     'publication': FIXTURES.with_name('omr-publication'),
+    'expanded': FIXTURES.with_name('omr-expanded'),
 }
 
 
@@ -64,11 +67,16 @@ def check_pr_base(ref, baseline, fixtures=FIXTURES):
         manifest = f'{prefix}/manifest.json'
         if not git('ls-tree', commit, '--', manifest):
             raise ValueError('The freeze revision must contain the publication holdout')
-        if git('show', f'{commit}:{manifest}') != (REPO / manifest).read_bytes():
+        frozen_manifest = git('show', f'{commit}:{manifest}')
+        if frozen_manifest != (REPO / manifest).read_bytes():
             raise ValueError('The publication holdout manifest is frozen')
-        evaluator = 'tests/omr/suite.py'
-        if git('show', f'{commit}:{evaluator}') != (REPO / evaluator).read_bytes():
-            raise ValueError('The publication holdout evaluator is frozen')
+        frozen_files = ['suite.py']
+        if json.loads(frozen_manifest).get('freezeReporting') is True:
+            frozen_files += ['run.py', 'browser.py', 'browser-capture.js', 'expanded.py']
+        for name in frozen_files:
+            path = f'tests/omr/{name}'
+            if git('show', f'{commit}:{path}') != (REPO / path).read_bytes():
+                raise ValueError(f'The publication holdout evaluator is frozen: {path}')
         return
     if not git('ls-tree', commit, '--', f'{prefix}/baseline.json'):
         return  # First version of the suite in this repository.
@@ -107,8 +115,8 @@ def check_holdout_separation(holdout, development):
         raise ValueError('Publication holdout shares a source family or file with a regression cohort')
 
 
-def failed_case(report, output, case, error):
-    row = {**case, 'status': 'failed', 'error': str(error)}
+def failed_case(report, output, case, error, **observed):
+    row = {**case, **observed, 'status': 'failed', 'error': str(error)}
     report['cases'][case['id']] = row
     save(output / 'report.json', report)
     print(f'{case["id"]}: {error}', flush=True)
@@ -155,15 +163,118 @@ def run(cases, report, baseline, output, sdk_root, pin, executable, shared, fixt
                 print(f'Recognizing {identifier}', flush=True)
                 try:
                     stages, receipt = recognize(chromium, origin, pin, fixtures / case['source']['file'], dest, shared)
+                except Exception as error:
+                    failed_case(report, output, case, error, failureStage='conversion')
+                    continue
+                try:
                     truth = ET.parse(fixtures / case['truth']['file']).getroot()
-                    comparisons = {name: compare_score(truth, ET.fromstring(xml)) for name, xml in stages.items()}
+                    comparisons = {}
+                    for name, xml in stages.items():
+                        reading = ET.fromstring(xml)
+                        comparisons[name] = compare_score(truth, reading)
+                        if fixtures == CORPORA['expanded']:
+                            comparisons[name]['printedMarks'] = compare_printed_marks(truth, reading)
                     discrepancies = comparisons['final']['discrepancies']
                     data = dict(browserRun=receipt, comparisons=comparisons)
                     record_case(report, output, case, data, discrepancies, known.get(identifier))
                 except Exception as error:
-                    failed_case(report, output, case, error)
+                    failed_case(report, output, case, error, failureStage='scoring', browserRun=receipt)
         finally:
             chromium.close()
+
+
+def score_totals(pdfs, rows):
+    scored = [rows[case['id']]['comparisons']['final']['core'] for case in pdfs
+              if 'comparisons' in rows.get(case['id'], {})]
+    return dict(
+        pdfScores=len(pdfs),
+        scoredPdfScores=len(scored),
+        strictEvents=dict(
+            correct=sum(row['events']['correct'] for row in scored),
+            truth=sum(case['inventory']['events'] for case in pdfs),
+            reading=sum(row['events']['reading'] for row in scored),
+        ),
+    )
+
+
+def input_kind(case):
+    return case['source'].get('inputKind', 'digital-pdf')
+
+
+def holdout_totals(pdfs, rows):
+    result = score_totals(pdfs, rows)
+    result['unscoredReferenceEvents'] = 0
+    outcomes = dict(scored=0, conversionFailed=0, scoringFailed=0, notRun=0)
+    pages = dict(expectedKnown=0, unknownExpectedScores=0, renderedKnown=0,
+                 unknownRenderedScores=0, missingRastersKnown=0, skipped=0,
+                 partial=0, withoutRecordedWarning=0, unknownWarningRenderedPages=0,
+                 unnotatedExpected=0, unnotatedRenderedKnown=0, unnotatedSkipped=0,
+                 unnotatedPartial=0, scoreSkipped=0, scorePartial=0)
+    for case in pdfs:
+        row = rows.get(case['id'], {})
+        if not row or row.get('status') == 'notRun':
+            outcome = 'notRun'
+        elif 'comparisons' in row:
+            outcome = 'scored'
+        elif row.get('failureStage') == 'scoring':
+            outcome = 'scoringFailed'
+        else:
+            outcome = 'conversionFailed'
+        outcomes[outcome] += 1
+        if outcome != 'scored':
+            result['unscoredReferenceEvents'] += case['inventory']['events']
+
+        expected = case['source'].get('pages', case.get('provenance', {}).get('engraving', {}).get('pages'))
+        unnotated = set(case['source'].get('unnotatedPages', ()))
+        pages['unnotatedExpected'] += len(unnotated)
+        if type(expected) is int and expected > 0:
+            pages['expectedKnown'] += expected
+        else:
+            pages['unknownExpectedScores'] += 1
+            expected = None
+        coverage = row.get('browserRun', {}).get('pageCoverage')
+        if coverage is None:
+            pages['unknownRenderedScores'] += 1
+            continue
+        rendered = coverage['rendered']
+        pages['renderedKnown'] += rendered
+        pages['unnotatedRenderedKnown'] += sum(page <= rendered for page in unnotated)
+        if expected is not None:
+            pages['missingRastersKnown'] += max(0, expected - rendered)
+        warnings = coverage['warningPages']
+        if warnings is None:
+            pages['unknownWarningRenderedPages'] += rendered
+        else:
+            skipped, partial = warnings['skipped'], warnings['partial']
+            unnotated_skipped = len(unnotated.intersection(skipped))
+            unnotated_partial = len(unnotated.intersection(partial))
+            pages['skipped'] += len(skipped)
+            pages['partial'] += len(partial)
+            pages['unnotatedSkipped'] += unnotated_skipped
+            pages['unnotatedPartial'] += unnotated_partial
+            pages['scoreSkipped'] += len(skipped) - unnotated_skipped
+            pages['scorePartial'] += len(partial) - unnotated_partial
+            pages['withoutRecordedWarning'] += rendered - len(skipped) - len(partial)
+    return {**result, 'outcomes': outcomes, 'pages': pages}
+
+
+def holdout_summary(pdfs, rows):
+    families, kinds = defaultdict(list), defaultdict(list)
+    variants = defaultdict(list)
+    for case in pdfs:
+        family, kind = case['family'], input_kind(case)
+        families[family].append(case)
+        kinds[kind].append(case)
+        variants[(family, kind)].append(case)
+    return dict(
+        scope='Descriptive input-case counts. Variants in a source family are dependent.',
+        overall=holdout_totals(pdfs, rows),
+        byInputKind={kind: holdout_totals(group, rows) for kind, group in sorted(kinds.items())},
+        byFamily={family: {**holdout_totals(group, rows),
+                           'byInputKind': {kind: holdout_totals(variants[(family, kind)], rows)
+                                           for kind in sorted({input_kind(case) for case in group})}}
+                  for family, group in sorted(families.items())},
+    )
 
 
 def main():
@@ -177,13 +288,16 @@ def main():
     fixtures = CORPORA[args.corpus]
     cases, manifest_hash = load_manifest(fixtures)
     baseline_path = fixtures / 'baseline.json'
-    is_holdout = args.corpus == 'publication'
+    is_expanded = args.corpus == 'expanded'
+    is_holdout = args.corpus in ('publication', 'expanded')
     if is_holdout:
         if not args.base_ref:
-            parser.error('--corpus publication requires --base-ref with the holdout freeze revision')
-        development = [case for corpus in ('regression', 'woodwind')
-                       for case in load_manifest(CORPORA[corpus])[0].values()]
-        check_holdout_separation(cases.values(), development)
+            parser.error(f'--corpus {args.corpus} requires --base-ref with the holdout freeze revision')
+        excluded_names = ('regression', 'woodwind', 'publication') if is_expanded else ('regression', 'woodwind')
+        excluded = [(CORPORA[corpus], load_manifest(CORPORA[corpus])[0].values()) for corpus in excluded_names]
+        check_holdout_separation(cases.values(), (case for _, group in excluded for case in group))
+        if is_expanded:
+            validate_holdout_compositions(fixtures, cases.values(), excluded)
     baseline = None if is_holdout else load_baseline(baseline_path, cases, manifest_hash)
     if args.base_ref:
         check_pr_base(args.base_ref, baseline, fixtures)
@@ -212,27 +326,25 @@ def main():
             ['git', 'rev-parse', '--verify', '--end-of-options', f'{args.base_ref}^{{commit}}'], cwd=REPO,
         ).decode().strip()
     save(output / 'report.json', report)
+    pdfs = [case for case in cases.values() if case['kind'] == 'pdf']
     try:
         run(cases, report, baseline, output, sdk_root, pin, args.chromium, args.shared, fixtures)
     except Exception as error:
         report['error'] = str(error)
         report['status'] = 'failed'
+        if is_holdout:
+            for identifier, case in cases.items():
+                report['cases'].setdefault(identifier, {**case, 'status': 'notRun'})
+            report['totals'] = score_totals(pdfs, report['cases'])
+            report['holdoutSummary'] = holdout_summary(pdfs, report['cases'])
         save(output / 'report.json', report)
         raise
     expected_status = 'evaluated' if is_holdout else 'pass'
     passed = set(report['cases']) == set(cases) and all(row['status'] == expected_status for row in report['cases'].values())
     report['status'] = ('complete' if is_holdout else 'pass') if passed else 'failed'
-    pdfs = [case for case in cases.values() if case['kind'] == 'pdf']
-    scored = [row['comparisons']['final']['core'] for row in report['cases'].values() if 'comparisons' in row]
-    report['totals'] = {
-        'pdfScores': len(pdfs),
-        'scoredPdfScores': len(scored),
-        'strictEvents': dict(
-            correct=sum(row['events']['correct'] for row in scored),
-            truth=sum(case['inventory']['events'] for case in pdfs),
-            reading=sum(row['events']['reading'] for row in scored),
-        ),
-    }
+    report['totals'] = score_totals(pdfs, report['cases'])
+    if is_holdout:
+        report['holdoutSummary'] = holdout_summary(pdfs, report['cases'])
     save(output / 'report.json', report)
     print(f'OMR test set {report["status"]}: {len(report["cases"])}/{len(cases)} cases reported', flush=True)
     return int(not passed)
