@@ -31,3 +31,30 @@ For a paired comparison, use separate clean worktrees for the shipped and candid
 The report records every case, including recognition and scoring failures. It retains the initial Worker XML, final XML, raster hashes, audit, per-score results and the discrepancy ledger. A completed evaluation has status `complete`, regardless of accuracy. Report both per-score and cohort totals with the frozen pin and browser version. The evaluator records strict timed events, attacks and notation separately.
 
 If results inform a change, move that publication family into development before evaluating the next candidate on a fresh holdout. These two scores add soprano saxophone, bass clef and a different notation font. Results apply to this publication family. More publishers, instruments and scan qualities remain to be measured.
+
+## Paired results on the frozen publication holdout
+
+Both SDKs scored both complete parts. The page raster hashes matched across runs. Both inputs come from the same Feezell Sibelius publication and use its companion MusicXML as the reference. This run covers clean digital PDFs from one publication family. Upstream model training membership is unknown.
+
+| Complete part | Scanned pages in each run | Shipped strict events | Candidate strict events | Exact bars in each run |
+| --- | ---: | ---: | ---: | ---: |
+| The First Noel, soprano saxophone | 1/1 | 73/73 | 73/73 | 25/25 |
+| It Came Upon the Midnight Clear, bassoon | 1/1 | 42/52 | 42/52 | 12/17 |
+| Total | 2/2 | 115/125 | 115/125 | 37/42 |
+
+Both runs produced 125 timed events, yielding 92.0% strict precision and recall. Each matched 119 of 121 reference attacks from 122 output attacks. Titles, keys, clefs and meters matched on both scores. The soprano sax score preserved quarter note = 96, and the bassoon score lost its printed quarter note = 72. Both SDKs assigned `Voice` to each part and omitted the soprano sax’s B-flat transposition.
+
+| Engraving diagnostic | First Noel matched / reference / output | Midnight Clear matched / reference / output | Total matched / reference / output |
+| --- | ---: | ---: | ---: |
+| Explicit beam markers | 20 / 22 / 20 | 0 / 3 / 0 | 20 / 25 / 20 |
+| Slur spans | 11 / 12 / 12 | 9 / 11 / 12 | 20 / 23 / 24 |
+| Engraved tie endpoints | 0 / 0 / 0 | 2 / 8 / 6 | 2 / 8 / 6 |
+
+The candidate matched the shipped pin on the measured outcomes for these two scores, including the engraving counts above.
+
+| Run | SDK source commit | SHA-256 of the SDK pin |
+| --- | --- | --- |
+| Shipped `v20-page-coverage` | `3d782a84ef943e5b2153ec4368f70e8c6223dae2` | `f7009c0ed566516f38487b31f9daa6b815790721d9166eabd782dbf2a19b05e3` |
+| Candidate `v26-tuplet-fragments` | `56f28f93b135876067e84a5aeb98cb807a1f7d9a` | `998bfa83e516975c5f248bc87c8f184fa4737eb637f72ebd9546022c5eda079f` |
+
+Both runs used Chromium `156.0.8078.79` with binary SHA-256 `ce1ff960ce428a4a88b1b1c38516bdf1954a57fc24036161b7a0d8d0f8aec511`, Playwright `1.62.0`, and the same model and runtime payloads. The inputs and scoring were frozen at `09f617e7fbcd6dea2428438f1fd7e3b8aebb6cd0`. The candidate was locked at Dripping `7078b77c5d596118233becb7f4c1dc51a01824ed` before its replay.
