@@ -13,7 +13,7 @@ Selection used the first published soprano saxophone part and the first compound
 
 The references extract single parts and exact measure ranges from Feezell’s MusicXML. The standalone bassoon file supplies its inherited divisions and clef. Both references carry the printed metronome directions from the conductor’s part. The original bassoon export uses a hidden 5/8 declaration to represent the short last bar that complements its pickup. The standalone reference retains the printed 6/8 and the exact durations of both bars. The manifest records checksums for the original downloads, extracted inputs and references.
 
-The one-page extracts match the corresponding original PDF pages pixel for pixel in PyMuPDF at 72 and 144 dpi. An independent source audit matched all 125 noteheads to the written bars, pitch heights, note values, dots and beam or flag evidence. It also matched the printed endpoints of 23 slurs and four ties.
+The one-page extracts match the corresponding original PDF pages pixel for pixel in PyMuPDF at 72 and 144 dpi. The independent source audit verified all 125 notes and all 27 slur and tie spans before recognition. [Source audit](source-audit.md)
 
 To reconstruct the assets with Python 3.12 and pypdf 6.21.4, download the source ZIP, soprano sax PDF and bassoon PDF recorded in the manifest. Pass them to `extract.py` in that order. Validate the resulting checksums against the manifest.
 
@@ -25,6 +25,8 @@ Use the authored regression and existing woodwind cohorts for development checks
 freeze_ref=$(git log --format=%H --diff-filter=A -- tests/fixtures/omr-publication/manifest.json)
 npm run test:omr -- --corpus publication --base-ref "$freeze_ref"
 ```
+
+For a paired comparison, use separate clean worktrees for the shipped and candidate SDK commits. Apply this holdout’s freeze commit to each worktree if it is missing, prepare each checkout’s SDK, and run the same command with the same freeze revision and Chromium version. Use distinct output directories. The runner checks the prepared SDK against the pin in its own checkout and records the pin checksum in each report.
 
 The report records every case, including recognition and scoring failures. It retains the initial Worker XML, final XML, raster hashes, audit, per-score results and the discrepancy ledger. A completed evaluation has status `complete`, regardless of accuracy. Report both per-score and cohort totals with the frozen pin and browser version. The evaluator records strict timed events, attacks and notation separately.
 
