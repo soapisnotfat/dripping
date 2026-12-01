@@ -1,3 +1,3 @@
-Source: https://github.com/soapisnotfat/sheetscan/tree/bf6ff70f3810d6b9d726c7acd7fbeafc0f0a2c36
+Source: https://github.com/soapisnotfat/sheetscan/tree/b7b87da7b381043349ae1314ff12207d67b461dc
 Recognition engine: https://github.com/liebharc/homr
 Fork license: AGPL-3.0 (see LICENSE). Glyph artifacts and font notices: see licenses/.
