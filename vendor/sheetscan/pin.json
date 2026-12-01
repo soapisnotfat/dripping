@@ -1,15 +1,15 @@
 {
-  "version": "v21-ocr-startup",
+  "version": "v22-clarinet",
   "recognizerVersion": "v19-source-curves",
-  "sourceCommit": "71cc8dc6cea10d1d4fa2a4ec1c4c416cf46454a3",
-  "source": "https://github.com/soapisnotfat/sheetscan/tree/71cc8dc6cea10d1d4fa2a4ec1c4c416cf46454a3",
+  "sourceCommit": "2656799f63e6df704ee4ca753eda30e3b15cad29",
+  "source": "https://github.com/soapisnotfat/sheetscan/tree/2656799f63e6df704ee4ca753eda30e3b15cad29",
   "license": "AGPL-3.0",
   "modelBase": "../v13-woodwind-pdf/",
   "files": {
     "Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
     "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
     "Leipzig-LICENSE.txt": "77b3d0cfb6fa5f4784d64b9ddabffc1f8c9544b0389c4a13088e7b94defe1763",
-    "SOURCE.txt": "95e8b20105b357fd6f1e9fb3cb31bfa14b5c101f2ba5a4ac4faa242c11b0a50c",
+    "SOURCE.txt": "4b432b669de73005ba8ec7d2b9c0e9e92f0779f26ef75d2424ef789574114e5b",
     "assets/omr.worker-CE_7_CLF.js": "f291cb46f3478c31606108397db9698b46d4821521ee008ba014b8a86ed2e79e",
     "assets/ort.worker-NabkGbRB.js": "12c459c669fb963710753cc3ac28791136f5469ab657f5cf01dbf310ba0b2b0e",
     "homr.zip": "349b6b37ef35cea68cdeee820ca5b084cf50870073190675cfc2d6e1f384b709",
@@ -28,7 +28,7 @@
     "licenses/tuplet-fonts/manifest.json": "4d57191638e3aa440f3392bca825bd78c9ac1601a235d29f1c116bff949c6dc3",
     "runtime-lock.json": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
     "runtime-notices.txt": "d8083d42e1371153826a1ca0623020fce497ce56c204e8b78c0d0ca03aaa91e6",
-    "sheetscan.js": "b808afdb0d2f0b3d0438847acc37d6bffef703532ef4d32b89145b0113da13aa"
+    "sheetscan.js": "6abfbc4ed43406c57ba71e960c4f1c05af2ea2a8fdf4106c1ed12e85fdfb1693"
   },
   "models": [
     {
@@ -51,17 +51,17 @@
     }
   ],
   "previous": {
-    "version": "v20-page-coverage",
+    "version": "v21-ocr-startup",
     "recognizerVersion": "v19-source-curves",
-    "sourceCommit": "3d782a84ef943e5b2153ec4368f70e8c6223dae2",
-    "source": "https://github.com/soapisnotfat/sheetscan/tree/3d782a84ef943e5b2153ec4368f70e8c6223dae2",
+    "sourceCommit": "71cc8dc6cea10d1d4fa2a4ec1c4c416cf46454a3",
+    "source": "https://github.com/soapisnotfat/sheetscan/tree/71cc8dc6cea10d1d4fa2a4ec1c4c416cf46454a3",
     "license": "AGPL-3.0",
     "modelBase": "../v13-woodwind-pdf/",
     "files": {
       "Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
       "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
       "Leipzig-LICENSE.txt": "77b3d0cfb6fa5f4784d64b9ddabffc1f8c9544b0389c4a13088e7b94defe1763",
-      "SOURCE.txt": "aebec5235cf1b5a9447e590f7b10ddbb678de08e7646b0f6346614ebdf064d14",
+      "SOURCE.txt": "95e8b20105b357fd6f1e9fb3cb31bfa14b5c101f2ba5a4ac4faa242c11b0a50c",
       "assets/omr.worker-CE_7_CLF.js": "f291cb46f3478c31606108397db9698b46d4821521ee008ba014b8a86ed2e79e",
       "assets/ort.worker-NabkGbRB.js": "12c459c669fb963710753cc3ac28791136f5469ab657f5cf01dbf310ba0b2b0e",
       "homr.zip": "349b6b37ef35cea68cdeee820ca5b084cf50870073190675cfc2d6e1f384b709",
@@ -80,7 +80,7 @@
       "licenses/tuplet-fonts/manifest.json": "4d57191638e3aa440f3392bca825bd78c9ac1601a235d29f1c116bff949c6dc3",
       "runtime-lock.json": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
       "runtime-notices.txt": "d8083d42e1371153826a1ca0623020fce497ce56c204e8b78c0d0ca03aaa91e6",
-      "sheetscan.js": "5037fb6c4dde72223d56344cf8607da4ff50640904ca29536ef5a60cbef4c2c7"
+      "sheetscan.js": "b808afdb0d2f0b3d0438847acc37d6bffef703532ef4d32b89145b0113da13aa"
     },
     "models": [
       {

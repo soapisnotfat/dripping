@@ -17845,9 +17845,19 @@ var mo = [
 	...e,
 	source: RegExp("\\b" + e.id + "\\s+saxophone\\b", "i"),
 	header: RegExp("\\bfor\\s+(?:the\\s+)?" + e.id + "\\s+saxophone\\b", "i"),
+	label: RegExp("^" + e.id + "\\s+saxophone$", "i"),
 	namePattern: RegExp("^" + e.id + "\\s+sax(?:ophone)?$", "i")
-})), ho = /\b(?:flute|piccolo|oboe|clarinet|bassoon|piano|organ|orchestra|band|horn|trumpet|violin|cello)\b/i;
-function go(e, t, n) {
+})), ho = "b(?:\\s*♭|b|[ -]flat|accidentalFlat)", go = `${ho}\\s+clarinet`, _o = `(?:${go}|clarinet\\s+in\\s+${ho})`, vo = [...mo, {
+	id: "b-flat-clarinet",
+	name: "B-flat Clarinet",
+	diatonic: -1,
+	chromatic: -2,
+	source: RegExp(`\\b${_o}(?!\\w)`, "i"),
+	header: RegExp(`\\bfor\\s+(?:the\\s+)?${go}(?!\\w)`, "i"),
+	label: RegExp(`^${_o}$`, "i"),
+	namePattern: RegExp(`^${_o}$`, "i")
+}], yo = /\b(?:flute|piccolo|oboe|clarinet|bassoon|piano|organ|orchestra|band|horn|trumpet|violin|cello)\b/i;
+function bo(e, t, n) {
 	let r = [...e.querySelectorAll("score-partwise > part")], i = [...e.querySelectorAll("part-list > score-part")];
 	if (e.querySelector("score-partwise > defaults > concert-score")) return {
 		status: "preserved",
@@ -17869,8 +17879,8 @@ function go(e, t, n) {
 		}
 		for (let e of a) {
 			e.sort((e, t) => e.x - t.x);
-			let n = e.map((e) => e.str).join(" "), r = mo.filter((e) => e.header.test(n));
-			r.length && (/\band\b|\bwith\b|[&/]|\b(?:duet|trio|quartet|ensemble)\b/i.test(n) || ho.test(n) || mo.filter((e) => e.source.test(n)).length > 1) && (s = !0), /\bfor\s+(?:the\s+)?/i.test(n) && ho.test(n) && (c = !0);
+			let n = e.map((e) => e.str).join(" "), r = vo.filter((e) => e.header.test(n)), i = r.reduce((e, t) => e.replace(t.source, ""), n), a = yo.test(i);
+			r.length && (/\band\b|\bwith\b|[&/]|\b(?:duet|trio|quartet|ensemble)\b/i.test(n) || a || vo.filter((e) => e.source.test(n)).length > 1) && (s = !0), /\bfor\s+(?:the\s+)?/i.test(n) && a && (c = !0);
 			for (let n of r) o.push({
 				page: t,
 				kind: "for-" + n.id + "-header",
@@ -17878,8 +17888,8 @@ function go(e, t, n) {
 				tokens: e
 			});
 		}
-		for (let n of mo) {
-			let i = e.find((e) => RegExp("^" + n.id + "\\s+saxophone$", "i").test(e.str.trim()) && e.x + e.w < r[0] + .5 * (r[3] - r[1]) && Math.abs(e.y - (r[1] + r[3]) / 2) < r[3] - r[1]);
+		for (let n of vo) {
+			let i = e.find((e) => n.label.test(e.str.trim()) && e.x + e.w < r[0] + .5 * (r[3] - r[1]) && Math.abs(e.y - (r[1] + r[3]) / 2) < r[3] - r[1]);
 			i && o.push({
 				page: t,
 				kind: "explicit-part-label",
@@ -17894,14 +17904,14 @@ function go(e, t, n) {
 	};
 	if (!o.length) return {
 		status: "unknown",
-		reason: "no-explicit-saxophone-source"
+		reason: "no-explicit-instrument-source"
 	};
 	if (new Set(o.map((e) => e.instrument)).size !== 1) return {
 		status: "unknown",
 		reason: "conflicting-source-instruments",
 		evidence: o
 	};
-	let l = mo.find((e) => e.id === o[0].instrument);
+	let l = vo.find((e) => e.id === o[0].instrument);
 	if (r.length !== 1 || i.length !== 1) return {
 		status: "unknown",
 		reason: "no-unique-part",
@@ -17967,7 +17977,7 @@ function go(e, t, n) {
 	};
 }
 // src/annotate.js
-var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯♭+°ø△()\-,])*)(?:\/([A-G])([#b♯♭]?))?$/, vo = {
+var xo = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯♭+°ø△()\-,])*)(?:\/([A-G])([#b♯♭]?))?$/, So = {
 	"": "major",
 	m: "minor",
 	min: "minor",
@@ -17993,12 +18003,12 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	m7b5: "half-diminished",
 	ø: "half-diminished",
 	5: "power"
-}, yo = {
+}, Co = {
 	"#": 1,
 	"♯": 1,
 	b: -1,
 	"♭": -1
-}, bo = {
+}, wo = {
 	"": "#",
 	"": "b",
 	"": "q",
@@ -18032,7 +18042,7 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	"𝅘𝅥𝅯": "n16",
 	"𝅘𝅥𝅰": "n32",
 	"𝅘𝅥𝅱": "n64"
-}, xo = {
+}, To = {
 	q: "quarter",
 	h: "half",
 	e: "eighth",
@@ -18040,8 +18050,8 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	n16: "16th",
 	n32: "32nd",
 	n64: "64th"
-}, So = /(?:\b(q|h|e|w|n16|n32|n64)\s*(\.?))?\s*=\s*(?:c(?:irc)?a\.?\s*)?(\d{2,3})(?!\d)/, Co = /* @__PURE__ */ RegExp("\\b(grave|largo|larghetto|lento|adagio|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo)\\b", "i");
-function wo(e) {
+}, Eo = /(?:\b(q|h|e|w|n16|n32|n64)\s*(\.?))?\s*=\s*(?:c(?:irc)?a\.?\s*)?(\d{2,3})(?!\d)/, Do = /* @__PURE__ */ RegExp("\\b(grave|largo|larghetto|lento|adagio|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo)\\b", "i");
+function Oo(e) {
 	let t = "", n = e.map((e) => {
 		t && (t += " ");
 		let n = t.length;
@@ -18051,21 +18061,21 @@ function wo(e) {
 			end: t.length
 		};
 	}), r = [];
-	for (let i of t.matchAll(new RegExp(So.source, "g"))) {
+	for (let i of t.matchAll(new RegExp(Eo.source, "g"))) {
 		if (+i[3] <= 0) continue;
-		let t = n.filter((e) => e.end > i.index && e.start < i.index + i[0].length), a = t.map((e) => e.token), o = t[0], s = i[1] ? i.index + i[0].indexOf(i[1]) : -1, c = t.some((e) => (e.token.unitProofs ?? []).some((t) => e.start + t.at === s && t.unit === xo[i[1]])), l = o.token.x + o.token.w * Math.max(0, i.index - o.start) / o.token.str.length, u = e.filter((e) => Co.test(e.str) && e.x <= l && l - e.x - e.w < 3 * e.h).at(-1);
+		let t = n.filter((e) => e.end > i.index && e.start < i.index + i[0].length), a = t.map((e) => e.token), o = t[0], s = i[1] ? i.index + i[0].indexOf(i[1]) : -1, c = t.some((e) => (e.token.unitProofs ?? []).some((t) => e.start + t.at === s && t.unit === To[i[1]])), l = o.token.x + o.token.w * Math.max(0, i.index - o.start) / o.token.str.length, u = e.filter((e) => Do.test(e.str) && e.x <= l && l - e.x - e.w < 3 * e.h).at(-1);
 		r.push({
 			tokens: [.../* @__PURE__ */ new Set([...a, ...u ? [u] : []])],
 			x: l,
 			bpm: +i[3],
-			unit: xo[i[1]] ?? null,
+			unit: To[i[1]] ?? null,
 			dotted: !!i[2],
 			unitEvidence: i[1] ? c ? "source-glyph" : "explicit-unit-text" : "unknown",
 			words: u?.str.replace(/\(?\s*\S?\.?\s*=.*$/, "").trim()
 		});
 	}
 	if (!r.length) {
-		let t = e.find((e) => Co.test(e.str));
+		let t = e.find((e) => Do.test(e.str));
 		t && r.push({
 			tokens: [t],
 			x: t.x,
@@ -18077,16 +18087,16 @@ function wo(e) {
 	}
 	return r;
 }
-function To(e) {
+function ko(e) {
 	let t = /* @__PURE__ */ new Set(), n = [];
 	for (let r of e) {
-		let i = bo[r.str.trim()];
-		if (!xo[i]) continue;
+		let i = wo[r.str.trim()];
+		if (!To[i]) continue;
 		let a = e.filter((e) => e !== r && e.x >= r.x + r.w - .15 * r.h && Math.abs(e.y - r.y) < .35 * Math.max(e.h, r.h)).sort((e, t) => e.x - t.x), o = r.x + r.w, s = !1, c = [r], l;
 		for (let e of a) {
 			if (e.x - o > .55 * r.h) break;
 			let t = e.str.trim();
-			if (!s && (bo[t] === "." || t === ".")) s = !0, c.push(e), o = e.x + e.w;
+			if (!s && (wo[t] === "." || t === ".")) s = !0, c.push(e), o = e.x + e.w;
 			else {
 				/^=\s*(?:c(?:irc)?a\.?\s*)?(?:\d{2,3})?$/.test(t) && (l = e, c.push(e));
 				break;
@@ -18109,13 +18119,13 @@ function To(e) {
 	let r = [...e.filter((e) => !t.has(e)), ...n].map((e) => {
 		let t = "", n = e.sourceBeat || e.tempoEvidence ? [{
 			at: 0,
-			unit: e.tempoEvidence?.unit ?? xo[e.str.match(/^(q|h|e|w|n16|n32|n64)/)?.[0]]
+			unit: e.tempoEvidence?.unit ?? To[e.str.match(/^(q|h|e|w|n16|n32|n64)/)?.[0]]
 		}] : [];
 		for (let r of e.str) {
-			let e = bo[r] ?? (/[\uE000-\uF8FF]/u.test(r) ? "" : r);
-			xo[bo[r]] && n.push({
+			let e = wo[r] ?? (/[\uE000-\uF8FF]/u.test(r) ? "" : r);
+			To[wo[r]] && n.push({
 				at: t.length,
-				unit: xo[bo[r]]
+				unit: To[wo[r]]
 			}), t += e;
 		}
 		return {
@@ -18149,7 +18159,7 @@ function To(e) {
 		let t = e.str.replace(/\s+/g, "");
 		return {
 			...e,
-			str: _o.test(t) ? t : e.str.replace(/\s+/g, " ").trim(),
+			str: xo.test(t) ? t : e.str.replace(/\s+/g, " ").trim(),
 			unitProofs: e.unitProofs.map((t) => ({
 				...t,
 				at: e.str.slice(0, t.at).replace(/\s+/g, " ").trimStart().length
@@ -18163,15 +18173,15 @@ function $(e, t, n, r = {}) {
 	for (let [e, t] of Object.entries(r)) i.setAttribute(e, t);
 	return i;
 }
-function Eo(e, [, t, n, r, i, a], o) {
+function Ao(e, [, t, n, r, i, a], o) {
 	let s = $(e, "harmony"), c = s.appendChild($(e, "root"));
-	if (c.append($(e, "root-step", t)), n && c.append($(e, "root-alter", yo[n])), s.append($(e, "kind", vo[r] ?? "other", { text: r })), i) {
+	if (c.append($(e, "root-step", t)), n && c.append($(e, "root-alter", Co[n])), s.append($(e, "kind", So[r] ?? "other", { text: r })), i) {
 		let t = s.appendChild($(e, "bass"));
-		t.append($(e, "bass-step", i)), a && t.append($(e, "bass-alter", yo[a]));
+		t.append($(e, "bass-step", i)), a && t.append($(e, "bass-alter", Co[a]));
 	}
 	return o && s.append($(e, "offset", o)), s;
 }
-var Do = (e) => {
+var jo = (e) => {
 	let t = /-p(\d+)-(\d+)-(\d+)$/.exec(e ?? "");
 	return t && {
 		page: +t[1],
@@ -18179,7 +18189,7 @@ var Do = (e) => {
 		y: +t[3]
 	};
 };
-function Oo(e, t, n = {}) {
+function Mo(e, t, n = {}) {
 	let r = e.querySelector("miscellaneous-field[name=\"staff-layout\"]"), i = n.layout ?? JSON.parse(r?.textContent ?? "[]"), a = r?.parentNode;
 	r?.remove(), a && !a.children.length && a.remove();
 	let o = {
@@ -18187,14 +18197,14 @@ function Oo(e, t, n = {}) {
 		lyrics: 0,
 		chords: 0,
 		tempo: 0
-	}, s = [...n.sourceAudit ?? []], c = go(e, t, i);
+	}, s = [...n.sourceAudit ?? []], c = bo(e, t, i);
 	o.instrument = c, s.push({
 		kind: "instrument",
 		...c
 	});
 	let l = i.findIndex((e) => e?.length), u = /* @__PURE__ */ new Map();
 	for (let t of e.querySelectorAll("note[id]")) {
-		let e = Do(t.getAttribute("id")), n = e && i[e.page];
+		let e = jo(t.getAttribute("id")), n = e && i[e.page];
 		if (!n?.length || t.querySelector(":scope > chord, :scope > grace")) continue;
 		let r = ([, t, , n]) => Math.max(t - e.y, e.y - n, 0), a = n.reduce((e, t, i) => r(t) < r(n[e]) ? i : e, 0), o = `${e.page}/${a}`;
 		u.set(o, [...u.get(o) ?? [], {
@@ -18239,7 +18249,7 @@ function Oo(e, t, n = {}) {
 		let g = /* @__PURE__ */ new Map();
 		for (let t of h) {
 			t.sort((e, t) => e.x - t.x);
-			let i = c(t[0]), a = n.map((e, t) => [i - e[3], t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], f = n.map((e, t) => [e[1] - i, t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], p = (e) => (n[e][3] - n[e][1]) / 4, m = f && (!a || f[0] < a[0]), h = wo(t);
+			let i = c(t[0]), a = n.map((e, t) => [i - e[3], t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], f = n.map((e, t) => [e[1] - i, t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], p = (e) => (n[e][3] - n[e][1]) / 4, m = f && (!a || f[0] < a[0]), h = Oo(t);
 			if (h.length) {
 				let i = /* @__PURE__ */ new Set();
 				for (let t of h) {
@@ -18306,14 +18316,14 @@ function Oo(e, t, n = {}) {
 				}
 				if (t.splice(0, t.length, ...t.filter((e) => !i.has(e))), !t.length) continue;
 			}
-			let _ = u.get(`${r}/${f?.[1]}`) ?? [], v = t.map((e) => _o.exec(e.str)), y = v.filter(Boolean).length;
+			let _ = u.get(`${r}/${f?.[1]}`) ?? [], v = t.map((e) => xo.exec(e.str)), y = v.filter(Boolean).length;
 			if (m) {
 				if (f[0] > 8 * p(f[1]) || y < Math.min(2, t.length)) continue;
 				let n = t.filter((e, t) => v[t]).map((e) => e.h).sort((e, t) => e - t), r = n[n.length >> 1];
 				t.forEach((t, n) => {
 					if (!v[n] || !_.length || Math.abs(t.h - r) > .12 * r) return;
 					let { anchor: i, offset: a } = d(_, t.x, p(f[1]));
-					i.el.parentNode.insertBefore(Eo(e, v[n], a), i.el), o.chords++;
+					i.el.parentNode.insertBefore(Ao(e, v[n], a), i.el), o.chords++;
 				});
 			} else if (a[0] < 10 * p(a[1]) && y < .5 * t.length) {
 				let n = t.flatMap((e) => {
@@ -18351,8 +18361,8 @@ function Oo(e, t, n = {}) {
 	return p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove(), p.append($(e, "miscellaneous-field", JSON.stringify(s), { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var ko = "v19-source-curves", Ao = "v21-ocr-startup";
-function jo() {
+var No = "v19-source-curves", Po = "v22-clarinet";
+function Fo() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
 		jspi: e,
@@ -18360,7 +18370,7 @@ function jo() {
 		supported: e || !!t
 	};
 }
-async function Mo(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
+async function Io(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
 	let a = await La(e, (e) => n({
 		phase: "preview",
 		page: e
@@ -18389,7 +18399,7 @@ async function Mo(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}
 		a.forEach((e) => URL.revokeObjectURL(e.url));
 	}
 }
-function No(e = {}) {
+function Lo(e = {}) {
 	let t = null;
 	return {
 		async convert(n, r = {}) {
@@ -18399,7 +18409,7 @@ function No(e = {}) {
 			let a = r.signal ?? e.signal, o = () => i.abort(a.reason);
 			a?.aborted && o(), a?.addEventListener("abort", o, { once: !0 });
 			try {
-				return await Po(n, {
+				return await Ro(n, {
 					...e,
 					...r,
 					signal: i.signal
@@ -18416,11 +18426,11 @@ function No(e = {}) {
 		}
 	};
 }
-async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
+async function Ro(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
 	let o = new URL(".", "" + import.meta.url), s = Xa(Ka(/\/(?:src|assets)\/$/.test(o.pathname) ? new URL("..", o).href : o.href, {
 		signal: t,
 		onProgress: n
-	})), c = jo(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
+	})), c = Fo(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
 		if (t?.aborted) throw l();
 	};
 	if (u(), !c.supported || i && !c.sharedMemory) {
@@ -18514,7 +18524,7 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 			text: "Reading printed text…"
 		});
 		let w = await b(po(o, await b(l), x, { readTempoNumber: s.readNumber }));
-		Oo(x, w.text.map(To), w), u();
+		Mo(x, w.text.map(ko), w), u();
 		let T = JSON.parse(x.querySelector("miscellaneous-field[name=\"conversion-audit\"]")?.textContent ?? "{}");
 		return T.metadata = JSON.parse(x.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.textContent ?? "[]"), {
 			musicxml: new XMLSerializer().serializeToString(x),
@@ -18524,7 +18534,7 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 				width: t,
 				height: n
 			})),
-			recognizerVersion: ko,
+			recognizerVersion: No,
 			bridge: y.bridge,
 			milliseconds: performance.now() - d
 		};
@@ -18532,4 +18542,4 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		t?.aborted && await _?.catch(() => {}), t?.removeEventListener("abort", y), p?.terminate(), m?.terminate(), s.close(), f.forEach((e) => URL.revokeObjectURL(e));
 	}
 }
-export { ko as RECOGNIZER_VERSION, Ao as SDK_VERSION, jo as capabilities, Po as convertScore, No as createScoreConverter, Mo as renderPreview };
+export { No as RECOGNIZER_VERSION, Po as SDK_VERSION, Fo as capabilities, Ro as convertScore, Lo as createScoreConverter, Io as renderPreview };
