@@ -38,7 +38,7 @@ import { probeInput } from './lib/input';
 import { peaks } from './lib/audio';
 import { demoFiles } from './lib/demo';
 import { ScoreView, type CursorMode } from './components/ScoreView';
-import { PdfRecognitionNotice, PdfSource } from './components/PdfSource';
+import { PdfRecognitionNotice, PdfSource, usePdfRecognitionReview } from './components/PdfSource';
 import { Timeline, type Waveform } from './components/Timeline';
 import { Modal, ImportDialog, AlignmentDialog, ExportDialog } from './components/dialogs';
 import { PitchCorrectionDialog } from './components/dialogs/PitchCorrectionDialog';
@@ -89,7 +89,8 @@ export default function App() {
     [saved, setSaved] = useState('saved'),
     [ready, setReady] = useState(false);
   const [viewPdf, setViewPdf] = useState(false),
-    [pdfPage, setPdfPage] = useState(1);
+    [pdfPage, setPdfPage] = useState(1),
+    [pdfReviewJump, setPdfReviewJump] = useState(0);
   const [zoom, setZoom] = useState(0.9),
     [scale, setScale] = useState(42),
     [followScore, setFollowScore] = useState(true),
@@ -144,6 +145,10 @@ export default function App() {
     sourceId: string;
     progress: ConversionProgress;
   } | null>(null);
+  const pdfReview = usePdfRecognitionReview(
+    project?.id,
+    pdfActivity?.projectId !== project?.id ? project?.scoreConversion?.auditAssetId : undefined,
+  );
   const durable = useRef(new Map<string, number>()),
     drafts = useRef(new Map<string, Project>()),
     stagedAssets = useRef(new Map<string, Map<string, Asset>>());
@@ -1384,15 +1389,14 @@ export default function App() {
                 ))}
               </details>
             )}
-            {!!project.scoreConversion && pdfActivity?.projectId !== project.id && (
+            {pdfReview && (
               <PdfRecognitionNotice
-                key={project.scoreConversion.auditAssetId}
-                auditAssetId={project.scoreConversion.auditAssetId}
-                projectId={project.id}
+                gaps={pdfReview}
                 locale={locale}
                 onOpenPage={(page) => {
                   setPdfPage(page);
                   setViewPdf(true);
+                  setPdfReviewJump((jump) => jump + 1);
                 }}
               />
             )}
@@ -1418,6 +1422,8 @@ export default function App() {
                 zoom={zoom / 0.9}
                 page={pdfPage}
                 onPageChange={setPdfPage}
+                regions={pdfReview?.regions}
+                reviewJump={pdfReviewJump}
                 progress={
                   pdfActivity?.projectId === project.id &&
                   pdfActivity.sourceId === project.pdfSource?.id

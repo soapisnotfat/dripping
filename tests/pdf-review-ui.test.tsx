@@ -59,10 +59,16 @@ function fixture(name: string, fileCount: number) {
       'audit.json',
       'application/json',
       JSON.stringify({
-        pages: [{}, {}, {}, {}],
+        pages: [{}, { width: 100, height: 200 }, {}, {}],
         recognition: {
           metadata: [
-            { kind: 'staff-coverage', status: 'partial', source, page: 1 },
+            {
+              kind: 'staff-coverage',
+              status: 'partial',
+              source,
+              page: 1,
+              unmatched: [[20, 80, 80, 100, 1]],
+            },
             { kind: 'staff-evidence', source, page: 3 },
           ],
         },
@@ -140,11 +146,28 @@ it('jumps from warnings to the requested original PDF page as previews stream', 
     expect(image()).toBeNull();
     publish(0, 1, 2);
     expect(image()?.getAttribute('alt')).toBe('Original PDF page 4');
+    expect(host.querySelector('.pdf-staff-outline')).toBeNull();
 
     act(() => jump(2).click());
     expect(image()?.getAttribute('alt')).toBe('Original PDF page 2');
+    const outline = host.querySelector<HTMLSpanElement>('.pdf-staff-outline')!;
+    expect([
+      outline.style.left,
+      outline.style.top,
+      outline.style.width,
+      outline.style.height,
+    ]).toEqual(['20%', '40%', '60%', '10%']);
+    const preview = host.querySelector<HTMLDivElement>('.pdf-preview')!;
+    Object.defineProperty(preview, 'clientHeight', { value: 600 });
+    Object.defineProperty(image(), 'clientHeight', { value: 1000 });
+    act(() => image()!.dispatchEvent(new Event('load')));
+    expect(preview.scrollTop).toBe(200);
+    preview.scrollTop = 0;
+    act(() => jump(2).click());
+    expect(preview.scrollTop).toBe(200);
     act(() => button('Next PDF page').click());
     expect(image()?.getAttribute('alt')).toBe('Original PDF page 3');
+    expect(host.querySelector('.pdf-staff-outline')).toBeNull();
     act(() => jump(2).click());
     expect(image()?.getAttribute('alt')).toBe('Original PDF page 2');
     expect(previews).toHaveLength(1);

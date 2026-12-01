@@ -1,35 +1,42 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale, Project } from '../lib/types';
 import { pdfFiles, pdfRecognitionGaps } from '../lib/pdf-project';
+import type { PdfRecognitionGaps, PdfSourceRegion } from '../lib/pdf-project';
 import type { ConversionProgress, PreviewPage } from '../lib/pdf-import';
 
-export function PdfRecognitionNotice({
-  projectId,
-  auditAssetId,
-  locale,
-  onOpenPage,
-}: {
-  projectId: string;
-  auditAssetId: string;
-  locale: Locale;
-  onOpenPage: (page: number) => void;
-}) {
-  const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
-  const [{ skipped, partial }, setGaps] = useState<{ skipped: number[]; partial: number[] }>({
-    skipped: [],
-    partial: [],
-  });
+export function usePdfRecognitionReview(projectId?: string, auditAssetId?: string) {
+  const [review, setReview] = useState<{
+    projectId: string;
+    auditAssetId: string;
+    gaps: PdfRecognitionGaps;
+  }>();
   useEffect(() => {
+    if (!projectId || !auditAssetId) return;
     let active = true;
     void pdfRecognitionGaps(projectId, auditAssetId)
       .then((gaps) => {
-        if (active) setGaps(gaps);
+        if (active) setReview({ projectId, auditAssetId, gaps });
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, [projectId, auditAssetId]);
+  return review?.projectId === projectId && review?.auditAssetId === auditAssetId
+    ? review?.gaps
+    : undefined;
+}
+
+export function PdfRecognitionNotice({
+  gaps: { skipped, partial },
+  locale,
+  onOpenPage,
+}: {
+  gaps: PdfRecognitionGaps;
+  locale: Locale;
+  onOpenPage: (page: number) => void;
+}) {
+  const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
   if (!skipped.length && !partial.length) return null;
   const pageButtons = (pages: number[]) =>
     pages.map((page, index) => (
@@ -77,6 +84,8 @@ export function PdfSource({
   zoom,
   page,
   onPageChange,
+  regions,
+  reviewJump,
   progress,
   onRecognize,
   onCancel,
@@ -86,6 +95,8 @@ export function PdfSource({
   zoom: number;
   page: number;
   onPageChange: (page: number) => void;
+  regions?: ReadonlyMap<number, PdfSourceRegion[]>;
+  reviewJump: number;
   progress?: ConversionProgress;
   onRecognize: () => void;
   onCancel: () => void;
@@ -98,6 +109,8 @@ export function PdfSource({
     [previewError, setPreviewError] = useState(''),
     [previewAttempt, setPreviewAttempt] = useState(0),
     [loading, setLoading] = useState(true);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const key = (source?.assetIds || project.scoreConversion?.originalAssetIds || []).join(',');
   useEffect(() => {
     const controller = new AbortController(),
@@ -169,6 +182,15 @@ export function PdfSource({
       : undefined;
   const visiblePage = loading || !pages.length ? page : Math.min(page, pages.length);
   const item = pages[visiblePage - 1];
+  const pageRegions = regions?.get(visiblePage);
+  const scrollToStaff = useCallback(() => {
+    const preview = previewRef.current,
+      height = imageRef.current?.clientHeight;
+    if (!preview || !height || !pageRegions?.length) return;
+    const firstTop = pageRegions.reduce((top, region) => Math.min(top, region.top), 1);
+    preview.scrollTop = firstTop * height - preview.clientHeight / 3;
+  }, [pageRegions]);
+  useEffect(scrollToStaff, [scrollToStaff, reviewJump]);
   return (
     <div className="pdf-source">
       {!project.score && (
@@ -259,13 +281,34 @@ export function PdfSource({
           </span>
         )}
       </div>
+      {item && !!pageRegions?.length && (
+        <p className="pdf-review-note" role="status">
+          {t('框内谱表可能未被识别。', 'Outlined staves may be missing from the recognized score.')}
+        </p>
+      )}
       {item && (
-        <div className="pdf-preview" key={visiblePage}>
-          <img
-            style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
-            src={item.url}
-            alt={t(`原 PDF 第 ${visiblePage} 页`, `Original PDF page ${visiblePage}`)}
-          />
+        <div className="pdf-preview" key={visiblePage} ref={previewRef}>
+          <div className="pdf-preview-page" style={{ width: `${zoom * 100}%` }}>
+            <img
+              ref={imageRef}
+              src={item.url}
+              alt={t(`原 PDF 第 ${visiblePage} 页`, `Original PDF page ${visiblePage}`)}
+              onLoad={scrollToStaff}
+            />
+            {pageRegions?.map(({ left, top, width, height }, index) => (
+              <span
+                aria-hidden="true"
+                className="pdf-staff-outline"
+                key={index}
+                style={{
+                  left: `${left * 100}%`,
+                  top: `${top * 100}%`,
+                  width: `${width * 100}%`,
+                  height: `${height * 100}%`,
+                }}
+              />
+            ))}
+          </div>
         </div>
       )}
       {previewError && (

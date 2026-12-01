@@ -63,6 +63,7 @@ describe('browser score conversion persistence', () => {
     expect(await pdfRecognitionGaps(restored.id, c.auditAssetId)).toEqual({
       skipped: [],
       partial: [],
+      regions: new Map(),
     });
   });
   it('reports skipped and partial PDF pages after a project is restored', async () => {
@@ -72,15 +73,24 @@ describe('browser score conversion persistence', () => {
     const partial = { kind: 'staff-coverage', status: 'partial', source };
     assets[2].blob = new Blob([
       JSON.stringify({
-        pages: [{}, {}, {}],
+        pages: [{}, { width: 200, height: 400 }, { width: 200, height: 400 }],
         recognition: {
           metadata: [
             { ...skipped, page: 2, count: 0 },
             { ...skipped, page: 0, count: 2 },
             { kind: 'tempo-image-scan', page: 1, regionCount: 0 },
-            { ...partial, page: 1, unmatched: [[10, 30, 100, 60, 1]] },
+            {
+              ...partial,
+              page: 1,
+              unmatched: [
+                [10, 30, 100, 60, 1],
+                [10, 30, 210, 60, 2],
+                [10, 40],
+                [10, 60, 100, 30],
+              ],
+            },
             { ...skipped, page: 2, count: 0 },
-            { ...partial, page: 2 },
+            { ...partial, page: 2, unmatched: [[10, 30, 100, 60, 1]] },
             { ...partial, page: -1 },
             { ...skipped, page: 3, count: 0 },
           ],
@@ -92,6 +102,7 @@ describe('browser score conversion persistence', () => {
     expect(await pdfRecognitionGaps(restored.id, restored.scoreConversion!.auditAssetId)).toEqual({
       skipped: [1, 3],
       partial: [2],
+      regions: new Map([[2, [{ left: 0.05, top: 0.075, width: 0.45, height: 0.075 }]]]),
     });
   });
   it('rejects a backup whose conversion references omit source data', async () => {
