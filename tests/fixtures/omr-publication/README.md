@@ -28,4 +28,4 @@ npm run test:omr -- --corpus publication --base-ref "$freeze_ref"
 
 The report records every case, including recognition and scoring failures. It retains the initial Worker XML, final XML, raster hashes, audit, per-score results and the discrepancy ledger. A completed evaluation has status `complete`, regardless of accuracy. Report both per-score and cohort totals with the frozen pin and browser version. The evaluator records strict timed events, attacks and notation separately.
 
-If results inform a change, move that publication family into development before evaluating the next candidate on a fresh holdout. These two scores add soprano saxophone, bass clef and a different notation font. They measure this publication family and do not establish broader coverage across publishers, instruments or scan quality.
+If results inform a change, move that publication family into development before evaluating the next candidate on a fresh holdout. These two scores add soprano saxophone, bass clef and a different notation font. Results apply to this publication family. More publishers, instruments and scan qualities remain to be measured.
