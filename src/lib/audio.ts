@@ -291,28 +291,52 @@ function sameTimeMap(left: Clip['timeMap'], right: Clip['timeMap']): boolean {
   );
 }
 
+function clipTimePoints(clip: Clip) {
+  return [
+    { time: clip.start, source: clipSourceTime(clip, clip.start) },
+    ...(clip.timeMap?.filter(({ time }) => time > clip.start && time < clip.end) || []),
+    { time: clip.end, source: clipSourceTime(clip, clip.end) },
+  ];
+}
+
+function joinContinuousClips(left: Clip, right: Clip): Clip | undefined {
+  if (
+    left.end !== right.start ||
+    left.assetId !== right.assetId ||
+    left.gain !== right.gain ||
+    left.fadeOut !== 0 ||
+    right.fadeIn !== 0 ||
+    left.fadeIn > left.end - left.start ||
+    right.fadeOut > right.end - right.start ||
+    Math.abs(clipSourceTime(left, left.end) - clipSourceTime(right, right.start)) >= 1e-9
+  )
+    return;
+  const joined = { ...left, end: right.end, fadeOut: right.fadeOut };
+  if (sameTimeMap(left.timeMap, right.timeMap)) {
+    // Mapping a split to the score clock can round the two rates differently.
+    if (Math.abs(left.rate - right.rate) < 1e-9) return joined;
+    return;
+  }
+
+  // A score tempo edit can give pieces of the same curve different time maps.
+  // Join only where the source rate continues across the split.
+  const before = clipTimePoints(left),
+    after = clipTimePoints(right),
+    leftEnd = before.at(-1)!,
+    leftPrevious = before.at(-2)!,
+    leftRate = (leftEnd.source - leftPrevious.source) / (leftEnd.time - leftPrevious.time),
+    rightRate = (after[1].source - after[0].source) / (after[1].time - after[0].time);
+  if (Math.abs(leftRate - rightRate) < 1e-9)
+    return { ...joined, timeMap: [...before.slice(0, -1), ...after.slice(1)] };
+}
+
 function continuousClips(clips: Clip[]): Clip[] {
   const runs: Clip[] = [];
   for (const clip of clips) {
-    const previous = runs.at(-1);
-    if (
-      previous &&
-      previous.end === clip.start &&
-      previous.assetId === clip.assetId &&
-      // Mapping a split to the score clock can round the two rates differently.
-      Math.abs(previous.rate - clip.rate) < 1e-9 &&
-      previous.gain === clip.gain &&
-      previous.fadeOut === 0 &&
-      clip.fadeIn === 0 &&
-      previous.fadeIn <= previous.end - previous.start &&
-      clip.fadeOut <= clip.end - clip.start &&
-      sameTimeMap(previous.timeMap, clip.timeMap) &&
-      Math.abs(clipSourceTime(previous, previous.end) - clipSourceTime(clip, clip.start)) < 1e-9
-    ) {
-      runs[runs.length - 1] = { ...previous, end: clip.end, fadeOut: clip.fadeOut };
-    } else {
-      runs.push(clip);
-    }
+    const previous = runs.at(-1),
+      joined = previous && joinContinuousClips(previous, clip);
+    if (joined) runs[runs.length - 1] = joined;
+    else runs.push(clip);
   }
   return runs;
 }

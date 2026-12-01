@@ -115,6 +115,51 @@ it('preserves source coordinates through splitting a non-linear migrated region'
   expect(split[2].sourceStart).toBeCloseTo(4.25);
   expect(clipSourceTime(split[2], 3)).toBeCloseTo(4.5);
 });
+it('renders the same accompaniment after a split and score tempo change', () => {
+  const project = scoreTempoProject(legacy());
+  const divided = structuredClone(project);
+  divided.tracks[0].clips = splitClips(divided.tracks[0].clips, 0.77, 2.73);
+  const whole = changeScoreTempo(project, 96);
+  const split = changeScoreTempo(divided, 96);
+  const sampleRate = 12000;
+  const buffers = new Map([
+    [
+      'raw',
+      {
+        sampleRate,
+        channels: [440, 660].map((pitch) =>
+          Float32Array.from(
+            { length: sampleRate * 5 },
+            (_, i) => 0.15 * Math.sin((2 * Math.PI * pitch * i) / sampleRate),
+          ),
+        ),
+      },
+    ],
+  ]);
+  expect(split.tracks[0].clips).toHaveLength(3);
+  for (const speed of [0.5, 0.6, 0.75, 0.9, 1]) {
+    const expected = renderTrack(
+      whole.tracks[0],
+      buffers,
+      0,
+      projectDuration(whole),
+      sampleRate,
+      speed,
+    );
+    const actual = renderTrack(
+      split.tracks[0],
+      buffers,
+      0,
+      projectDuration(split),
+      sampleRate,
+      speed,
+    );
+    expect(
+      actual.channels.every((channel, c) => channel.every((x, i) => x === expected.channels[c][i])),
+      `speed ${speed}`,
+    ).toBe(true);
+  }
+});
 it('allows a beat trim when browser decoding rounds the source one sample shorter', () => {
   const p = scoreTempoProject(legacy()),
     track = p.tracks[0],
