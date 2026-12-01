@@ -18351,7 +18351,7 @@ function Oo(e, t, n = {}) {
 	return p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove(), p.append($(e, "miscellaneous-field", JSON.stringify(s), { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var ko = "v19-source-curves", Ao = "v27-ocr-retry";
+var ko = "v28-meter-confirmation", Ao = "v28-meter-confirmation";
 function jo() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
@@ -18453,7 +18453,7 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		let l = Promise.all(o.map((e) => e.text.length ? e.text : s.ocr(e)));
 		l.catch(() => {}), p = new Worker(new URL(
 			/* @vite-ignore */
-			new URL("assets/omr.worker-CE_7_CLF.js", import.meta.url).href,
+			new URL("assets/omr.worker-DPazyk-t.js", import.meta.url).href,
 			"" + import.meta.url
 		), { type: "module" });
 		let g = (e, t = []) => new Promise((n, r) => {
