@@ -92,6 +92,27 @@
       }
     },
     {
+      "id": "quintuplet-scan-rule",
+      "family": "five-in-six-eight-exercise",
+      "kind": "pdf",
+      "issues": [32],
+      "source": {
+        "file": "quintuplet-scan-rule.pdf",
+        "sha256": "acc62cf76029ebe362746d2864b180bf4b02021cf580d0f414dabd10458bc9d7"
+      },
+      "truth": {
+        "file": "quintuplet-score.musicxml",
+        "sha256": "a66aec0a3ae52a3960ce45e1a2aafc3f652a6a928785c8c4ffaba6b487c2ed21"
+      },
+      "inventory": {
+        "measures": 4,
+        "events": 18,
+        "graces": 0,
+        "slurs": 0,
+        "ties": 0
+      }
+    },
+    {
       "id": "tuplet-fragment",
       "family": "bravura-fragment-development-crop",
       "kind": "tuplet-crop",

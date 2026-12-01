@@ -31,7 +31,7 @@ class OMRTestSet(unittest.TestCase):
         for identifier, case in self.cases.items():
             if case['kind'] == 'pdf':
                 with self.subTest(identifier):
-                    truth = score(identifier)
+                    truth = ET.parse(FIXTURES / case['truth']['file']).getroot()
                     self.assertEqual(compare_score(truth, truth)['discrepancies'], [])
 
     def test_grace_slur_replaced_by_tie_reports_attack_and_notation_errors(self):
