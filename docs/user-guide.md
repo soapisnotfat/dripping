@@ -28,7 +28,7 @@ A reviewed demonstration can help match the backing when shared accompaniment is
 
 ## Practice and edit a passage
 
-To correct a recognized pitch, click the note and choose **Correct selected note…**, or focus the note and press **F2**. Pick its written note, accidental and octave. A complete tie changes together, and the score synth uses the new sounding pitch. The correction is undoable, and **Export → Score and source files** includes the corrected MusicXML and original PDF. Affected alignment suggestions are marked for review.
+To correct a recognized pitch, click the note and choose **Correct selected note…**, or focus the note and press **F2**. Pick its written note, accidental and octave. A complete tie changes together, and the score synth plays the corrected written pitch. The correction is undoable, and **Export → Score and source files** includes the corrected MusicXML and original PDF. Affected alignment suggestions are marked for review.
 
 Click a note, the ruler, or an audio waveform to move the playback cursor and clear the previous range. Waveform and ruler clicks follow **Snap**; turn Snap off or hold Alt to choose any exact point. Double-click an audio region to select the whole region, drag across notes or within a region to select a range, or enter start/end bars and beats above the tracks and choose **Create range**. The range editor shows the track that clip edits will affect. Enable **Loop selection** separately; selecting an edit track does not arm it for recording.
 
@@ -91,9 +91,9 @@ Dripping is in early development. Desktop browser workflows have been tested wit
 
 ### Alignment review
 
-The score follows its written tempo. Direct matching uses the selected score part's sounding pitch classes and attack evidence. For backing, available accompaniment parts follow the selected score's expanded repeat route; a reviewed demonstration can bridge through shared accompaniment content. A melody-only score may not supply enough evidence for accompaniment with no melody.
+The score follows its written tempo. Direct matching uses the selected score part's written pitch classes and attack evidence. For backing, available accompaniment parts follow the selected score's expanded repeat route; a reviewed demonstration can bridge through shared accompaniment content. A melody-only score may not supply enough evidence for accompaniment with no melody.
 
-Original audio is reviewed on its actual waveform, paired with musical score positions. Conflicting instrument metadata, weak phrase entries, repeated phrases, sparse passages, and different arrangements require review. Reference identity follows note content and route, so a written-tempo-only change does not discard source positions.
+Original audio is reviewed on its actual waveform, paired with musical score positions. Weak phrase entries, repeated phrases, sparse passages, and different arrangements require review. Reference identity follows note content and route, so a written-tempo-only change does not discard source positions.
 
 Distributed phrase positions constrain full-content refinement; every pitched attack is checked, including notes outside the selected phrases. Analyzed-but-unsupported notes and unfinished analysis have separate musical ranges. Evidence thresholds are checks, not a calibrated accuracy score.
 
