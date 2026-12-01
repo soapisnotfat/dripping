@@ -46,3 +46,14 @@ The four scored inputs matched 1,068 events out of 1,441 references and produced
 The digital Cavallini Worker output matched all 843 events. The final annotation added 198 NUL characters to lyric text, producing invalid XML on both pins. The Dripping importer parses the final XML before attaching the score, so this failure affects application import. The simulated Handel result dropped from 221 strict matches in the initial Worker output to 14 in the rest-repair output. Its written measure count dropped from 66 to 65 at that stage. Strict scoring retains original measure positions, so the measure shift affects later matches. The two archive scans failed during the Worker page merge before a score was returned.
 
 The published freeze commit and the local measurement commit have the same Git tree. The published commit uses the repository’s public commit identity. The reports record both commit IDs and the common tree hash.
+
+### Single-browser deadline repeat
+
+After both primary runs completed, we repeated every initial conversion deadline once on each pin, running one browser at a time in v20 then v26 order. The sources, answers, evaluator, Chromium binary and four-minute deadline were the same. The primary results above retain the original outcomes.
+
+| Input | v20 repeat | v26 repeat |
+| --- | --- | --- |
+| Beatty digital flute, seven pages | Conversion deadline | Conversion deadline |
+| Foltmar digital flute, three pages | 399/983 strict events | 399/983 strict events |
+
+Foltmar rendered all three pages with no recorded coverage warnings. Both readings had 146 measures against 143 in the reference and matched 53 of the 146 compared bars. Both matched 15 of 28 printed ornaments and zero of 23 articulations at their written positions. The Worker XML hashes match across pins. [Single-browser results](deadline-repeats.json)
