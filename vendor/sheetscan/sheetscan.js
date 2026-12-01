@@ -17356,7 +17356,7 @@ function Xa(e) {
 		if (!r) {
 			let e = f();
 			r = e, e.catch(() => {
-				r === e && (r = void 0);
+				r === e && (i?.terminate(), i = void 0, r = void 0);
 			});
 		}
 		return r;
@@ -18351,7 +18351,7 @@ function Oo(e, t, n = {}) {
 	return p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove(), p.append($(e, "miscellaneous-field", JSON.stringify(s), { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var ko = "v19-source-curves", Ao = "v21-ocr-startup";
+var ko = "v19-source-curves", Ao = "v27-ocr-retry";
 function jo() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
