@@ -17633,35 +17633,35 @@ async function co(e) {
 		};
 	})()), so.get(e);
 }
-async function lo(e) {
-	let { data: t, width: n, height: r } = await co(e), i = [];
-	for (let e = 0; e < r; e++) {
-		let r = 0, a = 0, o = 0, s = 0, c = 0;
-		for (let i = 0; i < n; i++) {
-			let l = (e * n + i) * 4;
-			t[l] + t[l + 1] + t[l + 2] < 480 ? (r || (a = i), r++, r > o && (o = r, s = a, c = i + 1)) : r = 0;
+async function lo(e, t = 160) {
+	let { data: n, width: r, height: i } = await co(e), a = [];
+	for (let e = 0; e < i; e++) {
+		let i = 0, o = 0, s = 0, c = 0, l = 0;
+		for (let a = 0; a < r; a++) {
+			let u = (e * r + a) * 4;
+			n[u] + n[u + 1] + n[u + 2] < 3 * t ? (i || (o = a), i++, i > s && (s = i, c = o, l = a + 1)) : i = 0;
 		}
-		if (o < Math.max(80, .22 * n)) continue;
-		let l = i.at(-1);
-		l && e - l.bottom <= 2 ? (l.bottom = e, l.left = Math.min(l.left, s), l.right = Math.max(l.right, c)) : i.push({
+		if (s < Math.max(80, .22 * r)) continue;
+		let u = a.at(-1);
+		u && e - u.bottom <= 2 ? (u.bottom = e, u.left = Math.min(u.left, c), u.right = Math.max(u.right, l)) : a.push({
 			top: e,
 			bottom: e,
-			left: s,
-			right: c
+			left: c,
+			right: l
 		});
 	}
-	let a = [];
-	for (let e = 0; e + 4 < i.length;) {
-		let t = i.slice(e, e + 5), n = t.map((e) => (e.top + e.bottom) / 2), r = n.slice(1).map((e, t) => e - n[t]), o = (n[4] - n[0]) / 4;
-		o >= 3 && o <= 45 && r.every((e) => Math.abs(e - o) < .22 * o) ? (a.push([
+	let o = [];
+	for (let e = 0; e + 4 < a.length;) {
+		let t = a.slice(e, e + 5), n = t.map((e) => (e.top + e.bottom) / 2), r = n.slice(1).map((e, t) => e - n[t]), i = (n[4] - n[0]) / 4;
+		i >= 3 && i <= 45 && r.every((e) => Math.abs(e - i) < .22 * i) ? (o.push([
 			Math.max(...t.map((e) => e.left)),
 			Math.round(n[0]),
 			Math.min(...t.map((e) => e.right)),
 			Math.round(n[4]),
-			a.length
+			o.length
 		]), e += 5) : e++;
 	}
-	return a;
+	return o;
 }
 function uo(e, t) {
 	return e.filter(([e, n, r, i]) => r > e && !t.some(([t, a, o, s]) => Math.min(r, o) - Math.max(e, t) >= Math.min(r - e, o - t) / 2 && Math.abs(n + i - a - s) <= i - n));
@@ -17731,7 +17731,7 @@ async function po(e, t, n, { readTempoNumber: r = $a } = {}) {
 		requiresUnitGlyph: !0
 	}))), o = [];
 	for (let t = 0; t < e.length; t++) {
-		let n = await lo(e[t]);
+		let n = await lo(e[t], i[t]?.length ? 210 : 160);
 		if (!i[t]?.length) i[t] = n, o.push({
 			page: t,
 			kind: "staff-evidence",
@@ -18370,7 +18370,7 @@ function No(e, t, n = {}) {
 	return p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove(), p.append($(e, "miscellaneous-field", JSON.stringify(s), { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var Po = "v19-source-curves", Fo = "v23-tempo-annotations";
+var Po = "v19-source-curves", Fo = "v24-faint-staves";
 function Io() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
