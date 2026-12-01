@@ -20,7 +20,7 @@ The score's tempo, meter and expanded repeat route set the clock for every proje
 
 Open **Alignment**, analyze the demonstration track, and audition the candidate with score synth.
 
-MusicXML transposition is respected, including its normal zero-transposition default when omitted. An explicitly named transposing instrument with no declaration asks for notation review; you can also correct the notation interpretation when the source score shows a different instrument. Note evidence is shown as musical positions linked to the original waveform. Weak or ambiguous candidates cannot be applied automatically.
+Score playback and automatic matching use the written notes shown in the score. MusicXML downloads and project backups retain source pitch declarations. Note evidence is shown as musical positions linked to the original waveform. Weak or ambiguous candidates cannot be applied automatically.
 
 To correct a local passage, audition the original waveform and pair two real source points with score bars and beats; only their interval is rebuilt, and exterior automatic timing stays intact. **Pair manually** starts a separate whole-track manual map. Then choose **Align track to score**. Unverified ranges stay visible on a mixed manual result.
 

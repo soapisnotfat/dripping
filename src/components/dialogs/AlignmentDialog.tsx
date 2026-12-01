@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Project, Asset, Alignment, PCM, Track } from '../../lib/types';
 import { clone, uid } from '../../lib/types';
-import { audioAsset, editProject, changeNotationInstrument } from '../../lib/project';
+import { audioAsset, editProject } from '../../lib/project';
 import { transport } from '../../lib/transport';
 import { audioJobs } from '../../lib/jobs';
 import { pairSourceAnchor, type Features } from '../../lib/alignment';
@@ -13,9 +13,7 @@ import {
   reviewedDemoBasis,
   type ScoreReference,
 } from '../../lib/score-reference';
-import type { NotationInstrument } from '../../lib/score';
 import { SourcePoint } from '../SourcePoint';
-import { ScorePitch } from '../ScorePitch';
 import { mono } from '../../lib/audio';
 import {
   tempoMap,
@@ -154,9 +152,7 @@ export function AlignmentDialog({
     signatureCurrent &&
     candidate?.assessment?.decision === 'supported' &&
     !candidate.assessment.unverified?.length &&
-    !candidate.assessment.unassessed?.length &&
-    (candidateReference?.pitch !== 'unspecified' ||
-      (candidate?.reference?.kind === 'demo' && candidate.reference.demoBasis === 'manual'));
+    !candidate.assessment.unassessed?.length;
   const manualReady =
     signatureCurrent &&
     candidate?.method === 'manual' &&
@@ -270,10 +266,6 @@ export function AlignmentDialog({
         result = analyzed.alignment;
       }
       const assessment = result.assessment!;
-      if (used.pitch === 'unspecified' && !demo) {
-        assessment.decision = 'review';
-        assessment.reasons.push('notation-pitch-unspecified');
-      }
       const points = assessment.points;
       assessment.points =
         points.length <= 128
@@ -595,25 +587,6 @@ export function AlignmentDialog({
       setBusy('');
     }
   };
-  const notation = async (instrument: NotationInstrument) => {
-    transport.pause();
-    setAuditioning(false);
-    try {
-      setBusy(text('更新记谱音高…', 'Updating notation pitch…'));
-      await onCommit(changeNotationInstrument(project, instrument));
-      setCandidate(undefined);
-      setStatus(
-        text(
-          '记谱音高已更新，请重新分析。音色不变。',
-          'Notation pitch updated. Analyze again; synth timbre is unchanged.',
-        ),
-      );
-    } catch (error) {
-      onError(String(error));
-    } finally {
-      setBusy('');
-    }
-  };
   const reason = (code: string) =>
     ({
       'unsupported-score-notes': text('部分音符还需核对', 'Some notes still need checking'),
@@ -669,8 +642,8 @@ export function AlignmentDialog({
         'Shared content has too little distinctive musical variation',
       ),
       'notation-pitch-unspecified': text(
-        '请先确认谱面记谱音高',
-        'Confirm the score notation pitch first',
+        '先前的音高证据需要复核',
+        'Review the previous pitch assessment',
       ),
     })[code] || code;
   const noteName = (midi: number) => {
@@ -753,19 +726,10 @@ export function AlignmentDialog({
       </div>
       <p className="muted">
         {text(
-          '自动匹配使用谱面音符、实际音高和演奏顺序，对应原始音频内容。小节、拍号与速度始终来自谱面。',
-          'Automatic matching compares score notes, sounding pitch and performance route with source audio. Bars, meter and tempo always come from the score.',
+          '自动匹配使用谱面记谱音高和演奏顺序，对应原始音频内容。小节、拍号与速度始终来自谱面。',
+          'Automatic matching compares written pitches and performance order with source audio. Bars, meter and tempo follow the score.',
         )}
       </p>
-      {project.scoreXml && (
-        <ScorePitch
-          xml={project.scoreXml}
-          partId={score.partId}
-          locale={locale}
-          disabled={!!busy}
-          onChange={(instrument) => void notation(instrument)}
-        />
-      )}
       {!tempoReady && (
         <p className="warning">
           {text(

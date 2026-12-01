@@ -4,9 +4,7 @@ import {
   parseScore,
   readScoreFile,
   setOpeningTempo,
-  setNotationInstrument,
   correctWrittenPitch,
-  type NotationInstrument,
   type WrittenPitch,
 } from './score';
 import { tempoMap, projectDuration } from './time';
@@ -267,29 +265,6 @@ export function undoProject(project: Project, redo = false): Project {
   (redo ? p.undo : p.redo).push(command);
   return scoreTempoProject(p);
 }
-export function changeNotationInstrument(
-  project: Project,
-  instrument: NotationInstrument,
-): Project {
-  if (!project.scoreXml || !project.score) throw Error('先添加乐谱 / Add a score first');
-  const snapshot = (p: Project): EditState => ({
-      tracks: clone(p.tracks),
-      selection: clone(p.selection),
-      scoreMap: clone(p.scoreMap),
-      scoreXml: p.scoreXml,
-      partId: p.score?.partId,
-      position: p.position,
-    }),
-    before = snapshot(project),
-    scoreXml = setNotationInstrument(project.scoreXml, project.score.partId, instrument),
-    next = { ...project, scoreXml, score: parseScore(scoreXml, project.score.partId) };
-  next.undo = [...project.undo, { label: 'notation pitch', before, after: snapshot(next) }].slice(
-    -60,
-  );
-  next.redo = [];
-  return next;
-}
-
 export function changeNotePitch(project: Project, noteId: string, pitch: WrittenPitch): Project {
   if (!project.scoreXml || !project.score) throw Error('先添加乐谱 / Add a score first');
   const corrected = correctWrittenPitch(project.scoreXml, project.score, noteId, pitch);

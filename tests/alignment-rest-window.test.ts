@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { demoXml } from '../src/lib/demo';
-import { parseScore, soundingEvents, setNotationInstrument } from '../src/lib/score';
+import { parseScore, soundingEvents } from '../src/lib/score';
 import { audioFeatures, alignToScore, conformAudio } from '../src/lib/alignment';
 import { assessAlignment } from '../src/lib/alignment-evidence';
 import { tempoMap, qToSeconds, secondsToQ } from '../src/lib/time';
@@ -16,6 +16,9 @@ function trimmedExercise(changeTempo = false) {
   rest.innerHTML = '<rest/><duration>12</duration><type>half</type><dot/>';
   first.insertBefore(rest, first.querySelector('note'));
   if (changeTempo) {
+    const transpose = doc.createElement('transpose');
+    transpose.innerHTML = '<diatonic>-5</diatonic><chromatic>-9</chromatic>';
+    first.querySelector('attributes')!.append(transpose);
     rest.querySelector('duration')!.textContent = '8';
     const tempo = doc.createElement('direction');
     tempo.innerHTML = '<sound tempo="60"/>';
@@ -28,7 +31,7 @@ function trimmedExercise(changeTempo = false) {
   last.innerHTML = '<note><rest measure="yes"/><duration>16</duration><type>whole</type></note>';
   part.append(last);
   const xml = new XMLSerializer().serializeToString(doc),
-    score = parseScore(changeTempo ? setNotationInstrument(xml, 'P1', 'alto') : xml),
+    score = parseScore(xml),
     map = tempoMap(score),
     rate = 11025,
     offset = qToSeconds(3, map) - 0.1,

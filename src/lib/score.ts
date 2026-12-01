@@ -94,7 +94,6 @@ function parseMeasures(
   let divisions = 1,
     beats = 4,
     beatType = 4,
-    transpose = 0,
     absoluteQ = 0;
   let activeEndings: number[] = [];
   return measures.map((el, index): ScoreMeasure => {
@@ -139,8 +138,6 @@ function parseMeasures(
         case 'attributes': {
           if (child(item, 'divisions')) divisions = num(item, 'divisions', 1);
           if (!(divisions > 0)) throw Error('无效 divisions / Invalid rhythmic divisions');
-          const tr = child(item, 'transpose');
-          if (tr) transpose = num(tr, 'chromatic') + num(tr, 'octave-change') * 12;
           break;
         }
         case 'backup':
@@ -188,7 +185,7 @@ function parseMeasures(
             measure: index,
             onset,
             duration,
-            midi: writtenMidi === null ? null : writtenMidi + transpose,
+            midi: writtenMidi,
             writtenMidi,
             voice: txt(item, 'voice', '1'),
             staff: num(item, 'staff', 1),
@@ -457,8 +454,7 @@ function tieChain(score: Score, note: ScoreNote) {
   const matching = (index: number, next: boolean) => {
     const anchor = lane[index];
     return lane.flatMap(({ member, q }, at) => {
-      if (member.midi !== anchor.member.midi || member.writtenMidi !== anchor.member.writtenMidi)
-        return [];
+      if (member.writtenMidi !== anchor.member.writtenMidi) return [];
       const valid = next
         ? at > index && member.tieStop && Math.abs(q - anchor.q - anchor.member.duration) < 1e-5
         : at < index && member.tieStart && Math.abs(anchor.q - q - member.duration) < 1e-5;
@@ -496,8 +492,7 @@ export function correctWrittenPitch(xml: string, score: Score, id: string, pitch
   )
     throw Error('无效的记谱音高 / Invalid written pitch');
   const note = selectedNote(score, id);
-  if (!note || note.writtenMidi === null || note.midi === null)
-    throw Error('请选择有音高的音符 / Select a pitched note');
+  if (!note || note.writtenMidi === null) throw Error('请选择有音高的音符 / Select a pitched note');
   const doc = parseXml(xml);
   const original = readWrittenPitch(locateWrittenNote(doc, score, note));
   if (
@@ -509,10 +504,9 @@ export function correctWrittenPitch(xml: string, score: Score, id: string, pitch
 
   const linked = tieChain(score, note);
   const writtenMidi = 12 * (pitch.octave + 1) + notesByStep[pitch.step] + pitch.alter;
+  if (writtenMidi < 0 || writtenMidi > 127)
+    throw Error('音高超出 MIDI 范围 / Pitch exceeds the MIDI range');
   for (const member of linked) {
-    const sounding = writtenMidi + (member.midi ?? 0) - (member.writtenMidi ?? 0);
-    if (writtenMidi < 0 || writtenMidi > 127 || sounding < 0 || sounding > 127)
-      throw Error('音高超出 MIDI 范围 / Pitch exceeds the MIDI range');
     const element = locateWrittenNote(doc, score, member);
     const create = (name: string) =>
       doc.createElementNS(
@@ -621,25 +615,6 @@ export function setOpeningTempo(xml: string, bpm: number): string {
   return new XMLSerializer().serializeToString(doc);
 }
 
-export type NotationInstrument = 'concert' | 'alto' | 'tenor' | 'bb';
-export function notationInstrumentChoice(xml: string, partId: string): NotationInstrument | null {
-  const root = parseXml(xml).documentElement,
-    part = children(root, 'part').find((part) => part.getAttribute('id') === partId);
-  if (!part || all(root, 'concert-score').length || all(part, 'for-part').length) return null;
-  const transposes = all(part, 'transpose');
-  if (transposes.length !== 1 || transposes[0].getAttribute('id') !== `dripping-notation-${partId}`)
-    return null;
-  const shift = num(transposes[0], 'chromatic') + 12 * num(transposes[0], 'octave-change');
-  return shift === 0
-    ? 'concert'
-    : shift === -9
-      ? 'alto'
-      : shift === -14
-        ? 'tenor'
-        : shift === -2
-          ? 'bb'
-          : null;
-}
 export function scorePitchDeclaration(
   xml: string,
   partId: string,
@@ -656,65 +631,10 @@ export function scorePitchDeclaration(
           .map((element) => txt(element))
           .join(' ')
       : '';
-  // Omitted transpose has MusicXML's ordinary zero-transposition meaning.
-  // Flag a concrete conflict, such as an explicitly named transposing instrument,
-  // rather than treating every normal piano/flute/violin/Voice import as unknown.
+  // Keep the legacy declaration classification for saved alignment fingerprints.
   return /(?:alto|tenor|soprano|baritone)\s+sax|saxophone|clarinet|trumpet|french\s+horn|english\s+horn|萨克斯|薩克斯|单簧管|單簧管|小号|小號|圆号|圓號/i.test(
     name,
   )
     ? 'unspecified'
     : 'default';
-}
-export function setNotationInstrument(
-  xml: string,
-  partId: string,
-  instrument: NotationInstrument,
-): string {
-  if (
-    !['default', 'unspecified'].includes(scorePitchDeclaration(xml, partId)) &&
-    !notationInstrumentChoice(xml, partId)
-  )
-    throw Error(
-      'MusicXML 已声明记谱音高，保持原声明 / MusicXML already declares its pitch interpretation',
-    );
-  const choices = {
-      concert: { diatonic: 0, chromatic: 0, octave: 0 },
-      alto: { diatonic: -5, chromatic: -9, octave: 0 },
-      tenor: { diatonic: -1, chromatic: -2, octave: -1 },
-      bb: { diatonic: -1, chromatic: -2, octave: 0 },
-    },
-    choice = choices[instrument];
-  if (!choice) throw Error('无效记谱乐器 / Invalid notation instrument');
-  const doc = parseXml(xml),
-    part = children(doc.documentElement, 'part').find(
-      (part) => part.getAttribute('id') === partId,
-    )!,
-    measure = children(part, 'measure')[0];
-  if (!measure) throw Error('乐谱没有小节 / Missing score measures');
-  const create = (name: string) => doc.createElementNS(measure.namespaceURI, name);
-  let attributes = child(measure, 'attributes');
-  if (!attributes) {
-    attributes = create('attributes');
-    measure.insertBefore(attributes, measure.firstChild);
-  }
-  for (const previous of all(part, 'transpose')) previous.remove();
-  const transpose = create('transpose'),
-    diatonic = create('diatonic'),
-    chromatic = create('chromatic');
-  transpose.setAttribute('id', `dripping-notation-${partId}`);
-  diatonic.textContent = String(choice.diatonic);
-  chromatic.textContent = String(choice.chromatic);
-  transpose.append(diatonic, chromatic);
-  if (choice.octave) {
-    const octave = create('octave-change');
-    octave.textContent = String(choice.octave);
-    transpose.append(octave);
-  }
-  attributes.insertBefore(
-    transpose,
-    Array.from(attributes.children).find((element) =>
-      ['directive', 'measure-style', 'for-part'].includes(element.localName),
-    ) || null,
-  );
-  return new XMLSerializer().serializeToString(doc);
 }

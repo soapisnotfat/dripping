@@ -7,7 +7,7 @@ export type ScoreReference = {
   kind: 'score-part' | 'score-parts';
   parts: { id: string; name: string }[];
   signature: string;
-  pitch: 'xml' | 'concert' | 'unspecified';
+  pitch: 'xml';
   warnings: string[];
 };
 const signature = async (value: unknown) =>
@@ -23,12 +23,7 @@ export function alignmentMatchesReference(
   alignment: Alignment | undefined,
   reference: ScoreReference,
 ) {
-  return (
-    !!alignment?.reference &&
-    alignment.reference.scoreSignature === reference.signature &&
-    alignment.reference.pitch !== 'unspecified' &&
-    reference.pitch !== 'unspecified'
-  );
+  return alignment?.reference?.scoreSignature === reference.signature;
 }
 export function reviewedDemoBasis(
   alignment: Alignment | undefined,
@@ -126,14 +121,9 @@ export async function scoreReference(
   if (!parts.length) throw Error('所选声部没有可匹配音符 / The selected part has no pitched notes');
   const score = { ...canonical, events: events.sort((a, b) => a.q - b.q) },
     kind = accompaniment ? 'score-parts' : 'score-part';
-  const declarations = parts.map((part) => scorePitchDeclaration(project.scoreXml!, part.id)),
-    pitch = declarations.every((value) => value === 'concert')
-      ? 'concert'
-      : declarations.every((value) => value !== 'unspecified')
-        ? 'xml'
-        : 'unspecified';
-  // Written tempo only changes playback. Reference identity follows musical
-  // content, instrument pitch, voices and the canonical performance route.
+  const declarations = parts.map((part) => scorePitchDeclaration(project.scoreXml!, part.id));
+  // Keep existing fingerprints for unchanged pitch evidence. The effective
+  // written MIDI value makes previously shifted references require reanalysis.
   const content = {
     parts: parts.map((part) => part.id),
     declarations,
@@ -151,5 +141,5 @@ export async function scoreReference(
       note.tieStop,
     ]),
   };
-  return { score, kind, parts, signature: await signature(content), pitch, warnings };
+  return { score, kind, parts, signature: await signature(content), pitch: 'xml', warnings };
 }

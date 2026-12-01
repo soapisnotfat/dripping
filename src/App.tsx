@@ -21,15 +21,9 @@ import {
   guessRole,
   changeScoreTempo,
   undoProject,
-  changeNotationInstrument,
   changeNotePitch,
 } from './lib/project';
-import {
-  parseScore,
-  writtenPitchAt,
-  type NotationInstrument,
-  type WrittenPitch,
-} from './lib/score';
+import { parseScore, writtenPitchAt, type WrittenPitch } from './lib/score';
 import { projectDuration, positionLabel, musicalLabel, qToSeconds, secondsToQ } from './lib/time';
 import { transport } from './lib/transport';
 import { clipSelection } from './lib/timeline';
@@ -50,7 +44,6 @@ import { SelectionEditor } from './components/SelectionEditor';
 import { scoreTempoProject } from './lib/score-time';
 import { AudioLevels } from './components/AudioLevels';
 import { ScoreTempo } from './components/ScoreTempo';
-import { ScorePitch } from './components/ScorePitch';
 import { DraftNumber } from './components/DraftNumber';
 import { editLabel } from './lib/edit-label';
 import { Icon } from './components/Icon';
@@ -468,14 +461,6 @@ export default function App() {
       transport.seek(next.position);
       setPosition(next.position);
       change(next);
-    } catch (error) {
-      report(String(error));
-    }
-  };
-  const updateNotation = (instrument: NotationInstrument) => {
-    if (!pRef.current?.score || recording || playing || busy) return;
-    try {
-      change(changeNotationInstrument(pRef.current, instrument));
     } catch (error) {
       report(String(error));
     }
@@ -1374,16 +1359,6 @@ export default function App() {
                 onTempo={updateScoreTempo}
               />
             )}
-            {project.score && project.scoreXml && (
-              <ScorePitch
-                xml={project.scoreXml}
-                partId={project.score.partId}
-                locale={locale}
-                disabled={recording || playing || !!busy}
-                onChange={updateNotation}
-              />
-            )}
-
             {!!project.score?.warnings.length && (
               <details className="score-notes">
                 <summary>
