@@ -1395,6 +1395,29 @@ def _templates():
     return variants
 
 
+def _confirm_meter(strip, x, expected):
+    """Independently rank the same ink after subtracting its mean brightness."""
+    classes = {}
+    for num, den, template, mask in _templates():
+        start = x - template.shape[1] // 2
+        end = start + template.shape[1]
+        if start < 0 or end > strip.shape[1]:
+            continue
+        score = float(cv2.matchTemplate(strip[:, start:end], template,
+                                       cv2.TM_CCOEFF_NORMED, mask=mask)[0, 0])
+        if np.isfinite(score):
+            key = (num, den)
+            classes[key] = max(classes.get(key, -1), score)
+    if len(classes) < 2:
+        return None
+    first, second = sorted(classes, key=classes.get, reverse=True)[:2]
+    score = classes[first]
+    margin = score - classes[second]
+    if first == expected and score >= .8 and margin >= .04:
+        return score, margin
+    return None
+
+
 def read_meters(image,boxes):
     gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY) if image.ndim==3 else image
     found=[]
@@ -1423,10 +1446,18 @@ def read_meters(image,boxes):
         while best.max()>=.82:
             x=int(best.argmax());which=int(winner[x]);num,den=keys[which]
             ranked=np.sort(values[:,x]);margin=float(ranked[-1]-ranked[-2])
-            if margin>=.04:
-                found.append({'staff':staff_index,'x':round(left+x/scale,2),
+            # Close candidates must win under both methods. Leave weak or
+            # contradictory pixels to the decoder's existing abstention path.
+            centered = None
+            if best[x] >= .85 and .015 <= margin < .04:
+                centered = _confirm_meter(strip, x, (num, den))
+            if margin >= .04 or centered is not None:
+                mark = {'staff':staff_index,'x':round(left+x/scale,2),
                     'numerator':num,'denominator':den,'templateScore':round(float(best[x]),4),
-                    'margin':round(margin,4)})
+                    'margin':round(margin,4)}
+                if centered is not None:
+                    mark.update(centeredScore=round(centered[0], 4), centeredMargin=round(centered[1], 4))
+                found.append(mark)
             best[max(0,x-35):x+36]=0
     return found
 
@@ -2594,6 +2625,7 @@ similarities are shape scores, not probabilities of a correct transcription.
 """
 import base64
 import copy
+from collections import Counter
 from fractions import Fraction
 import json
 import math
@@ -2618,6 +2650,39 @@ def _templates():
         _BANK = [(item['number'], np.frombuffer(base64.b64decode(item['raster']), np.uint8)
                   .reshape(32, 24).astype(np.float32)/255) for item in bank]
     return _BANK
+
+
+def _line_split_pairs(stats, lines, unit):
+    """Pair small components on opposite edges of the same removed line."""
+    pairs = []
+    uses = Counter()
+    fragments = [
+        (i, x, y, w, h) for i, (x, y, w, h, area) in enumerate(stats[1:], 1)
+        if .08*unit**2 <= area and w <= 1.9*unit and h <= 1.25*unit
+    ]
+    by_top = {}
+    for item in fragments:
+        by_top.setdefault(item[2], []).append(item)
+    for first, x, y, w, h in fragments:
+        end = y+h
+        for top in range(end+1, min(end+5, end+round(.35*unit)+1)):
+            for second, bx, by, bw, bh in by_top.get(top, []):
+                overlap = min(x+w, bx+bw)-max(x, bx)
+                if overlap < .35*min(w, bw) or by+bh-y > 1.9*unit:
+                    continue
+                left, right = min(x, bx), max(x+w, bx+bw)
+                if not lines[end:by, left:right].all():
+                    continue
+                pairs.append((first, second))
+                uses.update((first, second))
+    return pairs, [pair for pair in pairs if all(uses[label] == 1 for label in pair)]
+
+
+def _pair_bounds(stats, pair):
+    x, y, width, height, area = stats[pair[0]]
+    bx, by, bw, bh, ba = stats[pair[1]]
+    left = min(x, bx)
+    return left, y, max(x+width, bx+bw)-left, by+bh-y, area+ba
 
 
 def read_tuplet_marks(image, boxes):
@@ -2650,32 +2715,59 @@ def read_tuplet_marks(image, boxes):
                 eligible[(bounds[:, 2] > 2.3*unit) | (bounds[:, 3] > 1.9*unit)] = 0
                 ink = cv2.morphologyEx(eligible[components], cv2.MORPH_CLOSE, np.ones((3, 1), np.uint8))
             _, labels, stats, _ = cv2.connectedComponentsWithStats(ink)
-            for label, (x, y, width, height, area) in enumerate(stats[1:], 1):
+            groups = [(label,) for label in range(1, len(stats))]
+            paired_bounds = {}
+            if region == 'staff':
+                pairs, unique_pairs = _line_split_pairs(stats, lines, unit)
+                paired_bounds = {pair: _pair_bounds(stats, pair) for pair in pairs}
+                groups.extend(unique_pairs)
+            matched = set()
+            for group in groups:
+                x, y, width, height, area = stats[group[0]]
+                if len(group) == 2:
+                    if matched.intersection(group):
+                        continue
+                    x, y, width, height, area = paired_bounds[group]
                 if not (.75*unit <= height <= 1.9*unit and .3 <= width/height <= 1.2
                         and .15 <= area/(width*height) <= .8):
                     continue
                 # A figure inside a multi-digit tempo/label is not a tuplet.
                 # Check raw neighbouring ink too: 1 and 0 are intentionally
                 # outside the classifier's accepted tuplet vocabulary.
-                neighbours = [other for other in stats[1:] if (other != stats[label]).any()
-                              and .65*height <= other[3] <= 1.5*height
-                              and .2 <= other[2]/other[3] <= 1.3
-                              and min(y+height, other[1]+other[3])-max(y, other[1]) >= .5*height
-                              and -.1*unit <= max(x, other[0])-min(x+width, other[0]+other[2]) <= .5*unit]
-                if neighbours:
+                neighbours = [other for label, other in enumerate(stats[1:], 1) if label not in group]
+                if len(group) == 2:
+                    # An ambiguous neighbouring split digit can still be part of a label.
+                    neighbours.extend(other for pair, other in paired_bounds.items() if group != pair)
+                if any(.65*height <= other[3] <= 1.5*height
+                       and .2 <= other[2]/other[3] <= 1.3
+                       and min(y+height, other[1]+other[3])-max(y, other[1]) >= .5*height
+                       and -.1*unit <= max(x, other[0])-min(x+width, other[0]+other[2]) <= .5*unit
+                       for other in neighbours):
                     continue
                 # Isolate this connected glyph so nearby beams cannot improve its score.
-                glyph = (labels[y:y+height, x:x+width] == label).astype(np.float32)
+                crop = labels[y:y+height, x:x+width]
+                if len(group) == 2:
+                    # Classify only the original component pixels. The removed line
+                    # and pixels introduced by the closing pass stay out of the glyph.
+                    glyph = (np.isin(crop, group)*fragments[y:y+height, x:x+width]).astype(np.float32)
+                else:
+                    glyph = (crop == group[0]).astype(np.float32)
                 glyph = cv2.resize(glyph, (24, 32), interpolation=cv2.INTER_AREA)
                 reading = classify_glyph(glyph)
                 number = reading['number']
                 if number is None:
                     continue
+                matched.update(group)
                 mark = {'staff': staff, 'number': number, 'x': float(round(x0+x+width/2, 2)),
                                'y': round(y0+y+height/2, 2),
                                'box': [x0+int(x), y0+int(y), x0+int(x+width), y0+int(y+height)],
                                'classifier': 'TupletGlyphCNN', 'rawLogit': round(reading['score'], 4),
                                'logitMargin': round(reading['margin'], 4)}
+                if len(group) == 2:
+                    mark['fragments'] = [
+                        [x0+int(px), y0+int(py), x0+int(px+pw), y0+int(py+ph)]
+                        for px, py, pw, ph, _ in stats[list(group)]
+                    ]
                 duplicate = next((old for old in result if old['staff'] == staff and old['number'] == number
                                   and abs(old['x']-mark['x']) < .3*unit and abs(old['y']-mark['y']) < .3*unit), None)
                 if duplicate is None:

@@ -1,16 +1,16 @@
 {
-  "version": "v25-meter-confirmation",
-  "recognizerVersion": "v25-meter-confirmation",
-  "sourceCommit": "9394a4220c826390d38a5c5b4eb7be17faf4093a",
-  "source": "https://github.com/soapisnotfat/sheetscan/tree/9394a4220c826390d38a5c5b4eb7be17faf4093a",
+  "version": "v26-tuplet-fragments",
+  "recognizerVersion": "v26-tuplet-fragments",
+  "sourceCommit": "56f28f93b135876067e84a5aeb98cb807a1f7d9a",
+  "source": "https://github.com/soapisnotfat/sheetscan/tree/56f28f93b135876067e84a5aeb98cb807a1f7d9a",
   "license": "AGPL-3.0",
   "modelBase": "../v13-woodwind-pdf/",
   "files": {
     "Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
     "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
     "Leipzig-LICENSE.txt": "77b3d0cfb6fa5f4784d64b9ddabffc1f8c9544b0389c4a13088e7b94defe1763",
-    "SOURCE.txt": "dfc36db8d01ff9a89204e1da4aed1724bf2e10994637b6bd531362f3542aadc9",
-    "assets/omr.worker-DPazyk-t.js": "ccdaaa09bb7ef8359602786f2720c2b99f55ffaf32ada86bbbb843e36b892898",
+    "SOURCE.txt": "7c7128bd67307e5d2fa1a7c8855142a2e53adbb5edb482490bc9b41cc106fa7d",
+    "assets/omr.worker-oNKtmcG-.js": "fac6b21f2be335a8f1aab90916f7da3b7f7567ccc07bf3d39879cbc249118c6c",
     "assets/ort.worker-NabkGbRB.js": "12c459c669fb963710753cc3ac28791136f5469ab657f5cf01dbf310ba0b2b0e",
     "homr.zip": "349b6b37ef35cea68cdeee820ca5b084cf50870073190675cfc2d6e1f384b709",
     "licenses/accidental-fonts/Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
@@ -28,7 +28,7 @@
     "licenses/tuplet-fonts/manifest.json": "4d57191638e3aa440f3392bca825bd78c9ac1601a235d29f1c116bff949c6dc3",
     "runtime-lock.json": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
     "runtime-notices.txt": "d8083d42e1371153826a1ca0623020fce497ce56c204e8b78c0d0ca03aaa91e6",
-    "sheetscan.js": "019cf1708808a9ffd104325cf6cc935f90ca4e703d45b99de652efc197dfe2c2"
+    "sheetscan.js": "857f9647b4e03bb9dd94007c919f782ed18039c19d0b4ff1d971b5605f905ba8"
   },
   "models": [
     {
@@ -51,18 +51,18 @@
     }
   ],
   "previous": {
-    "version": "v24-faint-staves",
-    "recognizerVersion": "v19-source-curves",
-    "sourceCommit": "aa93d212234b65cbf4197826ad3dd7336f4a1d6e",
-    "source": "https://github.com/soapisnotfat/sheetscan/tree/aa93d212234b65cbf4197826ad3dd7336f4a1d6e",
+    "version": "v25-meter-confirmation",
+    "recognizerVersion": "v25-meter-confirmation",
+    "sourceCommit": "9394a4220c826390d38a5c5b4eb7be17faf4093a",
+    "source": "https://github.com/soapisnotfat/sheetscan/tree/9394a4220c826390d38a5c5b4eb7be17faf4093a",
     "license": "AGPL-3.0",
     "modelBase": "../v13-woodwind-pdf/",
     "files": {
       "Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
       "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
       "Leipzig-LICENSE.txt": "77b3d0cfb6fa5f4784d64b9ddabffc1f8c9544b0389c4a13088e7b94defe1763",
-      "SOURCE.txt": "9fe11c553e637783930e3f4223c74d14af5951f80ca29dcf94684b706e6169cb",
-      "assets/omr.worker-CE_7_CLF.js": "f291cb46f3478c31606108397db9698b46d4821521ee008ba014b8a86ed2e79e",
+      "SOURCE.txt": "dfc36db8d01ff9a89204e1da4aed1724bf2e10994637b6bd531362f3542aadc9",
+      "assets/omr.worker-DPazyk-t.js": "ccdaaa09bb7ef8359602786f2720c2b99f55ffaf32ada86bbbb843e36b892898",
       "assets/ort.worker-NabkGbRB.js": "12c459c669fb963710753cc3ac28791136f5469ab657f5cf01dbf310ba0b2b0e",
       "homr.zip": "349b6b37ef35cea68cdeee820ca5b084cf50870073190675cfc2d6e1f384b709",
       "licenses/accidental-fonts/Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
@@ -80,7 +80,7 @@
       "licenses/tuplet-fonts/manifest.json": "4d57191638e3aa440f3392bca825bd78c9ac1601a235d29f1c116bff949c6dc3",
       "runtime-lock.json": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
       "runtime-notices.txt": "d8083d42e1371153826a1ca0623020fce497ce56c204e8b78c0d0ca03aaa91e6",
-      "sheetscan.js": "d026d45f9d6027a2d20be6400ea568b8357643a87d889824a2a87874dd6a7669"
+      "sheetscan.js": "019cf1708808a9ffd104325cf6cc935f90ca4e703d45b99de652efc197dfe2c2"
     },
     "models": [
       {
