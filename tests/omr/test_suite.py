@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from xml.etree import ElementTree as ET
 
-from run import check_frozen_cases, load_baseline
+from run import CORPORA, check_frozen_cases, check_holdout_separation, load_baseline, record_case
 from suite import FIXTURES, checked_file, compare_baseline, compare_marks, compare_score, load_manifest
 
 
@@ -137,6 +137,25 @@ class OMRTestSet(unittest.TestCase):
         check_frozen_cases(manifest, starting, manifest, improved)
         with self.assertRaisesRegex(ValueError, 'introduces new allowed discrepancies'):
             check_frozen_cases(manifest, improved, manifest, starting)
+
+    def test_publication_holdout_rejects_shared_families_and_renamed_files(self):
+        holdout, _ = load_manifest(CORPORA['publication'])
+        development = [*self.cases.values(), *load_manifest(CORPORA['woodwind'])[0].values()]
+        check_holdout_separation(holdout.values(), development)
+        case = next(iter(holdout.values()))
+        with self.assertRaisesRegex(ValueError, 'shares a source family or file'):
+            check_holdout_separation([case], [dict(development[0], family=case['family'])])
+        with self.assertRaisesRegex(ValueError, 'shares a source family or file'):
+            check_holdout_separation([case], [dict(case, family='renamed', id='renamed')])
+
+    def test_publication_evaluation_reports_discrepancies_without_allowances(self):
+        discrepancies = [dict(category='attack', operation='missing', item={'measure': 2}, count=1)]
+        report = {'cases': {}}
+        with tempfile.TemporaryDirectory() as directory:
+            record_case(report, Path(directory), {'id': 'held-out'}, {'discrepancies': discrepancies},
+                        discrepancies, None)
+        self.assertEqual(report['cases']['held-out'],
+                         dict(id='held-out', status='evaluated', discrepancies=discrepancies))
 
 
 if __name__ == '__main__':

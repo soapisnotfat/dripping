@@ -1,0 +1,750 @@
+{
+  "version": 1,
+  "freezeCommit": "2552ae044c4298fb7460e62b28dfb9fb844739c3",
+  "freezeTree": "693a481dba7e49314a9ef4bd2a98e0960e14aaa3",
+  "chromiumSha256": "ce1ff960ce428a4a88b1b1c38516bdf1954a57fc24036161b7a0d8d0f8aec511",
+  "conversionDeadlineMs": 240000,
+  "schedule": "v20 and v26 repeated one at a time, after both primary runs completed",
+  "runs": {
+    "v20": {
+      "sdkVersion": "v20-page-coverage",
+      "sourceCommit": "3d782a84ef943e5b2153ec4368f70e8c6223dae2",
+      "status": "failed",
+      "pinSha256": "f7009c0ed566516f38487b31f9daa6b815790721d9166eabd782dbf2a19b05e3",
+      "holdoutSummary": {
+        "scope": "Descriptive input-case counts. Variants in a source family are dependent.",
+        "overall": {
+          "pdfScores": 2,
+          "scoredPdfScores": 1,
+          "strictEvents": {
+            "correct": 399,
+            "truth": 2373,
+            "reading": 983
+          },
+          "unscoredReferenceEvents": 1390,
+          "outcomes": {
+            "scored": 1,
+            "conversionFailed": 1,
+            "scoringFailed": 0,
+            "notRun": 0
+          },
+          "pages": {
+            "expectedKnown": 10,
+            "unknownExpectedScores": 0,
+            "renderedKnown": 3,
+            "unknownRenderedScores": 1,
+            "missingRastersKnown": 0,
+            "skipped": 0,
+            "partial": 0,
+            "withoutRecordedWarning": 3,
+            "unknownWarningRenderedPages": 0,
+            "unnotatedExpected": 2,
+            "unnotatedRenderedKnown": 0,
+            "unnotatedSkipped": 0,
+            "unnotatedPartial": 0,
+            "scoreSkipped": 0,
+            "scorePartial": 0
+          }
+        },
+        "byInputKind": {
+          "digital-pdf": {
+            "pdfScores": 2,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 399,
+              "truth": 2373,
+              "reading": 983
+            },
+            "unscoredReferenceEvents": 1390,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 10,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 3,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 3,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          }
+        },
+        "byFamily": {
+          "lieding-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 399,
+              "truth": 983,
+              "reading": 983
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 3,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 3,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 3,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 399,
+                  "truth": 983,
+                  "reading": 983
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 3,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 3,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 3,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "stephen-w-beatty-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 1390,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 1390,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 7,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 1390,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 1390,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 7,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 2,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "cases": {
+        "beatty-1968-flute": {
+          "inventory": {
+            "measures": 146,
+            "events": 1390,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 336
+          },
+          "status": "failed",
+          "source": {
+            "file": "beatty-1968-flute.pdf",
+            "sha256": "6a9b5a8dc56a6221e9805d1b008b7b16ff9ad04fd36147a0aab985bdbd630f4f",
+            "inputKind": "digital-pdf",
+            "pages": 7,
+            "unnotatedPages": [
+              1,
+              2
+            ]
+          },
+          "family": "stephen-w-beatty-publications",
+          "composition": "beatty-op-1968",
+          "error": "Page.evaluate: AbortError: Score conversion cancelled",
+          "failureStage": "conversion"
+        },
+        "foltmar-g-major-flute": {
+          "inventory": {
+            "measures": 143,
+            "events": 983,
+            "graces": 4,
+            "slurs": 175,
+            "ties": 10
+          },
+          "status": "evaluated",
+          "source": {
+            "file": "foltmar-g-major-flute.pdf",
+            "sha256": "07180cad500859f3ac9792f1dd10eae04b74413842f41b4e09481549de20520f",
+            "inputKind": "digital-pdf",
+            "pages": 3
+          },
+          "family": "lieding-publications",
+          "composition": "foltmar-ijf-3-sonata-g-major",
+          "coverage": {
+            "rendered": 3,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1652,
+              "height": 2338,
+              "file": "page-1.png",
+              "sha256": "b19a46371d738ceb63dcfa81db979163594ccae681151adda62f04b176af6155"
+            },
+            {
+              "width": 1652,
+              "height": 2338,
+              "file": "page-2.png",
+              "sha256": "e141c5b06d4154b5a8510409102dc657debd0a0d1dde49ff1edfea18c4da22ff"
+            },
+            {
+              "width": 1652,
+              "height": 2338,
+              "file": "page-3.png",
+              "sha256": "63e71e52b3f938eb1fa3a3c0f35496d5e092dd2b9af9da0cc1f617852b32f216"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "ead7e7e2dc92492fda5d5f262cf384278746192362b22bf85eac17cfca133175"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "de5ec89709297341fdad441fd52cf7d08e8b55eae36e93e34f5c5e7bf94feae2"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 983,
+                "reading": 983,
+                "correct": 399,
+                "missing": 584,
+                "extra": 584,
+                "precision": 0.4059003051881994,
+                "recall": 0.4059003051881994,
+                "f1": 0.4059003051881994
+              },
+              "graces": {
+                "truth": 4,
+                "reading": 4,
+                "correct": 4,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 53,
+              "totalBars": 146,
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 23,
+                  "reading": 23
+                },
+                "ornaments": {
+                  "correct": 15,
+                  "truth": 28,
+                  "reading": 28
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 983,
+                "reading": 983,
+                "correct": 399,
+                "missing": 584,
+                "extra": 584,
+                "precision": 0.4059003051881994,
+                "recall": 0.4059003051881994,
+                "f1": 0.4059003051881994
+              },
+              "graces": {
+                "truth": 4,
+                "reading": 4,
+                "correct": 4,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 53,
+              "totalBars": 146,
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 23,
+                  "reading": 23
+                },
+                "ornaments": {
+                  "correct": 15,
+                  "truth": 28,
+                  "reading": 28
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "v26": {
+      "sdkVersion": "v26-tuplet-fragments",
+      "sourceCommit": "56f28f93b135876067e84a5aeb98cb807a1f7d9a",
+      "status": "failed",
+      "pinSha256": "998bfa83e516975c5f248bc87c8f184fa4737eb637f72ebd9546022c5eda079f",
+      "holdoutSummary": {
+        "scope": "Descriptive input-case counts. Variants in a source family are dependent.",
+        "overall": {
+          "pdfScores": 2,
+          "scoredPdfScores": 1,
+          "strictEvents": {
+            "correct": 399,
+            "truth": 2373,
+            "reading": 983
+          },
+          "unscoredReferenceEvents": 1390,
+          "outcomes": {
+            "scored": 1,
+            "conversionFailed": 1,
+            "scoringFailed": 0,
+            "notRun": 0
+          },
+          "pages": {
+            "expectedKnown": 10,
+            "unknownExpectedScores": 0,
+            "renderedKnown": 3,
+            "unknownRenderedScores": 1,
+            "missingRastersKnown": 0,
+            "skipped": 0,
+            "partial": 0,
+            "withoutRecordedWarning": 3,
+            "unknownWarningRenderedPages": 0,
+            "unnotatedExpected": 2,
+            "unnotatedRenderedKnown": 0,
+            "unnotatedSkipped": 0,
+            "unnotatedPartial": 0,
+            "scoreSkipped": 0,
+            "scorePartial": 0
+          }
+        },
+        "byInputKind": {
+          "digital-pdf": {
+            "pdfScores": 2,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 399,
+              "truth": 2373,
+              "reading": 983
+            },
+            "unscoredReferenceEvents": 1390,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 10,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 3,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 3,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          }
+        },
+        "byFamily": {
+          "lieding-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 399,
+              "truth": 983,
+              "reading": 983
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 3,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 3,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 3,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 399,
+                  "truth": 983,
+                  "reading": 983
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 3,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 3,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 3,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "stephen-w-beatty-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 1390,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 1390,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 7,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 1390,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 1390,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 7,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 2,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "cases": {
+        "beatty-1968-flute": {
+          "inventory": {
+            "measures": 146,
+            "events": 1390,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 336
+          },
+          "status": "failed",
+          "source": {
+            "file": "beatty-1968-flute.pdf",
+            "sha256": "6a9b5a8dc56a6221e9805d1b008b7b16ff9ad04fd36147a0aab985bdbd630f4f",
+            "inputKind": "digital-pdf",
+            "pages": 7,
+            "unnotatedPages": [
+              1,
+              2
+            ]
+          },
+          "family": "stephen-w-beatty-publications",
+          "composition": "beatty-op-1968",
+          "error": "Page.evaluate: AbortError: Score conversion cancelled",
+          "failureStage": "conversion"
+        },
+        "foltmar-g-major-flute": {
+          "inventory": {
+            "measures": 143,
+            "events": 983,
+            "graces": 4,
+            "slurs": 175,
+            "ties": 10
+          },
+          "status": "evaluated",
+          "source": {
+            "file": "foltmar-g-major-flute.pdf",
+            "sha256": "07180cad500859f3ac9792f1dd10eae04b74413842f41b4e09481549de20520f",
+            "inputKind": "digital-pdf",
+            "pages": 3
+          },
+          "family": "lieding-publications",
+          "composition": "foltmar-ijf-3-sonata-g-major",
+          "coverage": {
+            "rendered": 3,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1652,
+              "height": 2338,
+              "file": "page-1.png",
+              "sha256": "b19a46371d738ceb63dcfa81db979163594ccae681151adda62f04b176af6155"
+            },
+            {
+              "width": 1652,
+              "height": 2338,
+              "file": "page-2.png",
+              "sha256": "e141c5b06d4154b5a8510409102dc657debd0a0d1dde49ff1edfea18c4da22ff"
+            },
+            {
+              "width": 1652,
+              "height": 2338,
+              "file": "page-3.png",
+              "sha256": "63e71e52b3f938eb1fa3a3c0f35496d5e092dd2b9af9da0cc1f617852b32f216"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "ead7e7e2dc92492fda5d5f262cf384278746192362b22bf85eac17cfca133175"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "b52a354c8d87043fed4478095634922942937146d358e01a79c7a0bad8e64e74"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 983,
+                "reading": 983,
+                "correct": 399,
+                "missing": 584,
+                "extra": 584,
+                "precision": 0.4059003051881994,
+                "recall": 0.4059003051881994,
+                "f1": 0.4059003051881994
+              },
+              "graces": {
+                "truth": 4,
+                "reading": 4,
+                "correct": 4,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 53,
+              "totalBars": 146,
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 23,
+                  "reading": 23
+                },
+                "ornaments": {
+                  "correct": 15,
+                  "truth": 28,
+                  "reading": 28
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 983,
+                "reading": 983,
+                "correct": 399,
+                "missing": 584,
+                "extra": 584,
+                "precision": 0.4059003051881994,
+                "recall": 0.4059003051881994,
+                "f1": 0.4059003051881994
+              },
+              "graces": {
+                "truth": 4,
+                "reading": 4,
+                "correct": 4,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 53,
+              "totalBars": 146,
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 23,
+                  "reading": 23
+                },
+                "ornaments": {
+                  "correct": 15,
+                  "truth": 28,
+                  "reading": 28
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

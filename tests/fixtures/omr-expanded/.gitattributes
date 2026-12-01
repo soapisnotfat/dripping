@@ -1,0 +1,4 @@
+*.pdf binary
+# Preserve trailing spaces in the publisher XML and the derived XML export.
+beatty-1968-flute.musicxml -whitespace
+foltmar-g-major-flute.musicxml -whitespace

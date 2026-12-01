@@ -1,0 +1,558 @@
+{
+  "version": 1,
+  "cohort": "expanded-source-separated-woodwind",
+  "freezeReporting": true,
+  "evaluatorSource": "https://github.com/soapisnotfat/sheetscan/tree/33dd06488cc386b8ebfae929e5ea00e5a61efe74/bench",
+  "evaluators": {
+    "practice_metrics.py": "82dc2a42bd7e96401c8f5c2178e9c1b7effa2280946ac7c06dffbd07748c316b",
+    "qualification_v1.py": "53b22ef564bc8b8d62e2170203d17f3a922e58f7b3dcaa7659cfe5b4d33b9ebc"
+  },
+  "pairedSdkPins": [
+    {
+      "commit": "4dd4f6ca6fd19fa85d6c75722e3171c6e1b9e2a9",
+      "version": "v20-page-coverage",
+      "sha256": "f7009c0ed566516f38487b31f9daa6b815790721d9166eabd782dbf2a19b05e3"
+    },
+    {
+      "commit": "7078b77c5d596118233becb7f4c1dc51a01824ed",
+      "version": "v26-tuplet-fragments",
+      "sha256": "998bfa83e516975c5f248bc87c8f184fa4737eb637f72ebd9546022c5eda079f"
+    }
+  ],
+  "cases": [
+    {
+      "id": "beatty-1968-flute",
+      "family": "stephen-w-beatty-publications",
+      "composition": "beatty-op-1968",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "beatty-1968-flute.pdf",
+        "sha256": "6a9b5a8dc56a6221e9805d1b008b7b16ff9ad04fd36147a0aab985bdbd630f4f",
+        "inputKind": "digital-pdf",
+        "pages": 7,
+        "unnotatedPages": [
+          1,
+          2
+        ]
+      },
+      "truth": {
+        "file": "beatty-1968-flute.musicxml",
+        "sha256": "97ce9eb48144c7f41fb234a6bc661a2377b59c1f68c3490b1da1f5e2ec186552"
+      },
+      "inventory": {
+        "measures": 146,
+        "events": 1390,
+        "graces": 0,
+        "slurs": 0,
+        "ties": 336
+      },
+      "provenance": {
+        "title": "Solo for Flute, Op. 1968",
+        "composer": "Stephen W. Beatty",
+        "publisher": "Stephen W. Beatty",
+        "instrument": "flute",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "publisherRecord": "https://imslp.org/wiki/Solo_for_Flute,_Op.1968_(Beatty,_Stephen_W.)",
+        "sourcePdf": {
+          "size": 106513,
+          "sha256": "6a9b5a8dc56a6221e9805d1b008b7b16ff9ad04fd36147a0aab985bdbd630f4f",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/a/a4/IMSLP632841-PMLP1015477-1968_Solo_for_Flute.pdf",
+          "timestamp": "2020-06-23T21:17:34Z",
+          "fileId": 632841
+        },
+        "sourceArchive": {
+          "size": 21814,
+          "sha256": "110a06e648846a198f7c209f5888fa2c05fda32098dc117f7a56b7a22280da8d",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/9/9f/IMSLP632843-PMLP1015477-1968_Solo_for_Flute.mxl",
+          "timestamp": "2020-06-23T21:17:34Z",
+          "fileId": 632843
+        },
+        "sourceMusicXML": "1968 Solo for Flute.xml",
+        "sourceMusicXMLSha256": "97ce9eb48144c7f41fb234a6bc661a2377b59c1f68c3490b1da1f5e2ec186552",
+        "sourcePart": "P1",
+        "engraving": {
+          "application": "Sibelius 8.5.1",
+          "font": "Opus"
+        },
+        "referenceChanges": "Unmodified publisher MusicXML member.",
+        "musicPages": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "upstreamTrainingMembership": "unknown"
+      }
+    },
+    {
+      "id": "foltmar-g-major-flute",
+      "family": "lieding-publications",
+      "composition": "foltmar-ijf-3-sonata-g-major",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "foltmar-g-major-flute.pdf",
+        "sha256": "07180cad500859f3ac9792f1dd10eae04b74413842f41b4e09481549de20520f",
+        "inputKind": "digital-pdf",
+        "pages": 3
+      },
+      "truth": {
+        "file": "foltmar-g-major-flute.musicxml",
+        "sha256": "8072b4862086ad46df8cfd0c36d865ab12a9c6c5b841e90316c7e43814b05b9e"
+      },
+      "inventory": {
+        "measures": 143,
+        "events": 983,
+        "graces": 4,
+        "slurs": 175,
+        "ties": 10
+      },
+      "provenance": {
+        "title": "Flute Sonata in G major",
+        "composer": "Johan Foltmar",
+        "editor": "Iain Sneddon",
+        "publisher": "Lieding Publications",
+        "instrument": "flute",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "publisherRecord": "https://imslp.org/wiki/Flute_Sonata_in_G_major_(Foltmar,_Johan)",
+        "sourcePdf": {
+          "size": 87972,
+          "sha256": "07180cad500859f3ac9792f1dd10eae04b74413842f41b4e09481549de20520f",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP991887-PMLP1548068-Flauto_Traverso_Solo_in_G_major_%28J_Foltmar%29_-_Flute.pdf",
+          "timestamp": "2025-09-19T16:17:28Z",
+          "fileId": 991887
+        },
+        "sourceArchive": {
+          "size": 101437,
+          "sha256": "1361543faf141bda335c2b82b7f9beb438ee6223a6d6e7b992ce1af9679901f1",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/a/ae/IMSLP991891-PMLP1548068-Flauto_Traverso_Solo_in_G_major_%28J_Foltmar%29.zip",
+          "timestamp": "2025-09-19T16:24:01Z",
+          "fileId": 991891
+        },
+        "sourceMusicXML": "Flauto Traverso Solo in G major (J Foltmar).mxl:Flauto Traverso Solo in G major (J Foltmar).xml",
+        "sourceMusicXMLSha256": "13027728e9611da3bb863d0314deec511ddb22d99e569d0d0b381732ed2e0dae",
+        "sourcePart": "P1",
+        "engraving": {
+          "application": "Sibelius 25.4.0",
+          "font": "Opus"
+        },
+        "referenceChanges": "Extract P1 and remove full-score credits. Mark three playback-only numeric tempos as unprinted and restore the independently verified short slur stops in Allegretto bars 6, 8 and 10. Normalize the 28 visible trill signs at independently verified note anchors and preserve the original hidden directions.",
+        "musicPages": [
+          1,
+          2,
+          3
+        ],
+        "upstreamTrainingMembership": "unknown"
+      }
+    },
+    {
+      "id": "handel-hwv611-bass-clarinet",
+      "family": "ned-gerhart-publications",
+      "composition": "handel-hwv-611",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "handel-hwv611-bass-clarinet.pdf",
+        "sha256": "5ac28c629f2a6c43840efc6c6ca6a2e0e12354fd6aa62780004de0d7f11fa886",
+        "inputKind": "digital-pdf",
+        "pages": 2
+      },
+      "truth": {
+        "file": "handel-hwv611-bass-clarinet.musicxml",
+        "sha256": "6db999a1aafc16c13017a4df7fc1dbe3a09ba2cef8abc30f5ff82028fee68708"
+      },
+      "inventory": {
+        "measures": 66,
+        "events": 287,
+        "graces": 0,
+        "slurs": 0,
+        "ties": 10
+      },
+      "provenance": {
+        "title": "Fugue in F major, HWV 611",
+        "composer": "George Frideric Handel",
+        "arranger": "Ned Gerhart",
+        "publisher": "Ned Gerhart",
+        "instrument": "bass clarinet",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "publisherRecord": "https://imslp.org/wiki/Fugue_in_F_major,_HWV_611_(Handel,_George_Frideric)",
+        "sourcePdf": {
+          "size": 82223,
+          "sha256": "5ac28c629f2a6c43840efc6c6ca6a2e0e12354fd6aa62780004de0d7f11fa886",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/7/76/IMSLP1024885-PMLP480750-%28IV%29-BassClarinet-Handel611.pdf",
+          "timestamp": "2026-03-19T17:54:47Z",
+          "fileId": 1024885
+        },
+        "sourceArchive": {
+          "size": 3215268,
+          "sha256": "06a2cbecb57888af63a457b11ad402bff9fc8ba8d3dbebbb8af94a1fcd809917",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/d/d9/IMSLP1024874-PMLP480750-EngravingFiles-Handel611.zip",
+          "timestamp": "2026-03-19T17:47:46Z",
+          "fileId": 1024874
+        },
+        "sourceMusicXML": "Handel611.musicxml",
+        "sourceMusicXMLSha256": "49c748db2e225860e7cd64603a057c1d3e2f8b60808ac28c08b3f656288adb0d",
+        "sourcePart": "P5",
+        "engraving": {
+          "application": "Dorico 6.1.10.6078",
+          "font": "outlined music glyphs"
+        },
+        "referenceChanges": "Extract P5 and remove full-score credits.",
+        "musicPages": [
+          1,
+          2
+        ],
+        "upstreamTrainingMembership": "unknown"
+      }
+    },
+    {
+      "id": "cavallini-caprice7-clarinet",
+      "family": "mutopia-cavallini-fitzgerald",
+      "composition": "cavallini-thirty-caprices-no-7",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "cavallini-caprice7-clarinet.pdf",
+        "sha256": "88aa488d4f2d9ca78463245bc15dd0f83c61eb85d0a62cbcfdb8afc2d7fb0ab0",
+        "inputKind": "digital-pdf",
+        "pages": 2
+      },
+      "truth": {
+        "file": "cavallini-caprice7-clarinet.musicxml",
+        "sha256": "23e541c877a3ffd058dd4e29152f30ce6e54f7f369d60112fca1e5c1146b02ab"
+      },
+      "inventory": {
+        "measures": 71,
+        "events": 843,
+        "graces": 0,
+        "slurs": 220,
+        "ties": 0
+      },
+      "provenance": {
+        "title": "Caprice No. 7",
+        "composer": "Ernesto Cavallini",
+        "editor": "Garrett Fitzgerald",
+        "publisher": "Mutopia Project",
+        "instrument": "clarinet",
+        "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "publisherRecord": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1479",
+        "sourcePdf": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7-a4.pdf",
+          "sha256": "88aa488d4f2d9ca78463245bc15dd0f83c61eb85d0a62cbcfdb8afc2d7fb0ab0"
+        },
+        "sourceMidi": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7.mid",
+          "sha256": "842bb646cf6d139f04a77e5f983edb5e7df35bb01a980f3487ebe50467c893c5"
+        },
+        "sourceLilyPond": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7.ly",
+          "sha256": "07968bdced49ee545aab410aafd529c8a16dfc3c7172dbdd04fd6303573539ee"
+        },
+        "engraving": {
+          "application": "LilyPond 2.11.49",
+          "font": "Emmentaler"
+        },
+        "referenceChanges": "Convert the publisher LilyPond under pinned python-ly and audit against the published PDF and companion MIDI. Preserve printed layout, beams, slurs, articulations, tempo and final bar. Declare the printed neutral key signature explicitly. No transposition is specified.",
+        "musicPages": [
+          1,
+          2
+        ],
+        "upstreamTrainingMembership": "unknown"
+      }
+    },
+    {
+      "id": "marionets-cotillon",
+      "family": "thompson-compleat-tutor-archive",
+      "composition": "marionets-cotillon",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "marionets-cotillon.pdf",
+        "sha256": "39ff6cae2c59cf123f026fc7318377f6b056430fc5acf09c8797bc5edb148d0b",
+        "inputKind": "archive-scan",
+        "pages": 1
+      },
+      "truth": {
+        "file": "marionets-cotillon.musicxml",
+        "sha256": "99e7a56d8a0cdc83ab15546c52fcd601df0221bd516e329e2168c431a7471ed2"
+      },
+      "inventory": {
+        "measures": 16,
+        "events": 67,
+        "graces": 0,
+        "slurs": 0,
+        "ties": 0
+      },
+      "provenance": {
+        "title": "Marionets Cotillon",
+        "publisher": "Charles and Samuel Thompson (London)",
+        "instrument": "German flute",
+        "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "publisherRecord": "https://archive.org/details/compleattutorfor00char",
+        "sourcePdf": {
+          "url": "https://archive.org/download/compleattutorfor00char/compleattutorfor00char.pdf",
+          "sha256": "c19542ceda72bf030c376911c2e90b0bd608d8d8a4138037d0c1d33701010232",
+          "page": 25
+        },
+        "capture": "Digitized paper, original capture hardware unrecorded. PDF crop to the complete tune on printed page 19; raster pixels preserved.",
+        "referenceChanges": "Two independent visual transcriptions agree on all pitches, durations and signs. Terminal repeat starts no new section.",
+        "upstreamTrainingMembership": "unknown"
+      }
+    },
+    {
+      "id": "handel-hwv611-bass-clarinet-simulated-photo",
+      "family": "ned-gerhart-publications",
+      "composition": "handel-hwv-611",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "handel-hwv611-bass-clarinet-simulated-photo.pdf",
+        "sha256": "23ac8a518b593ddcc2a3161cc9de7b0fbb35cb9ba071b2c87a15316a36896cd1",
+        "inputKind": "simulated-photo",
+        "pages": 2
+      },
+      "truth": {
+        "file": "handel-hwv611-bass-clarinet.musicxml",
+        "sha256": "6db999a1aafc16c13017a4df7fc1dbe3a09ba2cef8abc30f5ff82028fee68708"
+      },
+      "inventory": {
+        "measures": 66,
+        "events": 287,
+        "graces": 0,
+        "slurs": 0,
+        "ties": 10
+      },
+      "provenance": {
+        "title": "Fugue in F major, HWV 611",
+        "composer": "George Frideric Handel",
+        "arranger": "Ned Gerhart",
+        "publisher": "Ned Gerhart",
+        "instrument": "bass clarinet",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "publisherRecord": "https://imslp.org/wiki/Fugue_in_F_major,_HWV_611_(Handel,_George_Frideric)",
+        "sourcePdf": {
+          "size": 82223,
+          "sha256": "5ac28c629f2a6c43840efc6c6ca6a2e0e12354fd6aa62780004de0d7f11fa886",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/7/76/IMSLP1024885-PMLP480750-%28IV%29-BassClarinet-Handel611.pdf",
+          "timestamp": "2026-03-19T17:54:47Z",
+          "fileId": 1024885
+        },
+        "sourceArchive": {
+          "size": 3215268,
+          "sha256": "06a2cbecb57888af63a457b11ad402bff9fc8ba8d3dbebbb8af94a1fcd809917",
+          "url": "https://s9.imslp.org/files/imglnks/usimg/d/d9/IMSLP1024874-PMLP480750-EngravingFiles-Handel611.zip",
+          "timestamp": "2026-03-19T17:47:46Z",
+          "fileId": 1024874
+        },
+        "sourceMusicXML": "Handel611.musicxml",
+        "sourceMusicXMLSha256": "49c748db2e225860e7cd64603a057c1d3e2f8b60808ac28c08b3f656288adb0d",
+        "sourcePart": "P5",
+        "engraving": {
+          "application": "Dorico 6.1.10.6078",
+          "font": "outlined music glyphs"
+        },
+        "referenceChanges": "Extract P5 and remove full-score credits.",
+        "musicPages": [
+          1,
+          2
+        ],
+        "upstreamTrainingMembership": "unknown",
+        "derivedFrom": "handel-hwv611-bass-clarinet",
+        "capture": "Deterministic 160 dpi perspective warp, uneven lighting, blur and JPEG compression."
+      }
+    },
+    {
+      "id": "cavallini-caprice7-clarinet-simulated-scan",
+      "family": "mutopia-cavallini-fitzgerald",
+      "composition": "cavallini-thirty-caprices-no-7",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "cavallini-caprice7-clarinet-simulated-scan.pdf",
+        "sha256": "21fcbf7fe9f18aa67b566f2affd85dbf7f96c31d12223c6c66ce39f33408b839",
+        "inputKind": "simulated-scan",
+        "pages": 2
+      },
+      "truth": {
+        "file": "cavallini-caprice7-clarinet.musicxml",
+        "sha256": "23e541c877a3ffd058dd4e29152f30ce6e54f7f369d60112fca1e5c1146b02ab"
+      },
+      "inventory": {
+        "measures": 71,
+        "events": 843,
+        "graces": 0,
+        "slurs": 220,
+        "ties": 0
+      },
+      "provenance": {
+        "title": "Caprice No. 7",
+        "composer": "Ernesto Cavallini",
+        "editor": "Garrett Fitzgerald",
+        "publisher": "Mutopia Project",
+        "instrument": "clarinet",
+        "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "publisherRecord": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1479",
+        "sourcePdf": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7-a4.pdf",
+          "sha256": "88aa488d4f2d9ca78463245bc15dd0f83c61eb85d0a62cbcfdb8afc2d7fb0ab0"
+        },
+        "sourceMidi": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7.mid",
+          "sha256": "842bb646cf6d139f04a77e5f983edb5e7df35bb01a980f3487ebe50467c893c5"
+        },
+        "sourceLilyPond": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7.ly",
+          "sha256": "07968bdced49ee545aab410aafd529c8a16dfc3c7172dbdd04fd6303573539ee"
+        },
+        "engraving": {
+          "application": "LilyPond 2.11.49",
+          "font": "Emmentaler"
+        },
+        "referenceChanges": "Convert the publisher LilyPond under pinned python-ly and audit against the published PDF and companion MIDI. Preserve printed layout, beams, slurs, articulations, tempo and final bar. Declare the printed neutral key signature explicitly. No transposition is specified.",
+        "musicPages": [
+          1,
+          2
+        ],
+        "upstreamTrainingMembership": "unknown",
+        "derivedFrom": "cavallini-caprice7-clarinet",
+        "capture": "Deterministic 150 dpi grayscale raster with 1.2 degree skew, blur and JPEG compression."
+      }
+    },
+    {
+      "id": "cavallini-op2-no2-clarinet-scan",
+      "family": "mutopia-cavallini-fitzgerald",
+      "composition": "cavallini-caprice-op2-no2",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "cavallini-op2-no2-clarinet-scan.pdf",
+        "sha256": "e16fc6321a6795e9f3dde3681036f3ffd58ededc157d5f97dd1d2e369b98db0c",
+        "inputKind": "archive-scan",
+        "pages": 1
+      },
+      "truth": {
+        "file": "cavallini-op2-no2-clarinet-scan.musicxml",
+        "sha256": "fae26eb7c5e9b3db26e64e86f71d44766e1bde484976b8f7658ba44a76eb6c10"
+      },
+      "inventory": {
+        "measures": 153,
+        "events": 499,
+        "graces": 0,
+        "slurs": 93,
+        "ties": 0
+      },
+      "provenance": {
+        "title": "Caprice, Op. 2, No. 2",
+        "composer": "Ernesto Cavallini",
+        "publisher": "Carl Fischer, New York, 1909",
+        "instrument": "clarinet",
+        "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "publisherRecord": "https://imslp.org/wiki/30_Caprices_for_the_Clarinet,_Opp.1-5_(Cavallini,_Ernesto)",
+        "sourcePdf": {
+          "url": "https://s9.imslp.org/files/imglnks/usimg/5/5f/IMSLP353287-PMLP570646-Cavallini-30Caprices-soloa.pdf",
+          "sha256": "2edfb471aaa63a5e311966a088ded20d7225333bbfd60354b504316621e97908",
+          "fileId": 353287,
+          "scanner": "Ramancea",
+          "plate": "12966",
+          "pages": [
+            13
+          ],
+          "extraction": "Original page extracted without changing its embedded CCITT image or geometry. Original and extracted raster bytes match."
+        },
+        "sourceReferenceRecord": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1463",
+        "sourceLilyPond": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo1/CavalliniNo1.ly",
+          "sha256": "2b7c433a06ad5f0c32b90761623aeebed19b99d125eeb776e86ebadea6535c0f",
+          "transcriber": "Garrett Fitzgerald"
+        },
+        "sourceMidi": {
+          "url": "https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo1/CavalliniNo1.mid",
+          "sha256": "a3271349680406b8df7739e10cc9379fd627803a0bd997f58e0b9bdcb2173869"
+        },
+        "referenceChanges": "Mutopia calls this transcription No. 1, while the exact incipit and all 13 rendered systems correspond to printed Op. 2, No. 2. Convert public-domain notation with python-ly 0.9.10, align the 13 system breaks and beam groups with the scan, and retain printed opening words and terminal bar. Match every pitched event against the companion MIDI. No printed transposition.",
+        "musicPages": [
+          1
+        ],
+        "upstreamTrainingMembership": "unknown"
+      }
+    },
+    {
+      "id": "nagyvazsony-posthorn-phone",
+      "family": "nagyvazsony-post-museum-posthorn-signals",
+      "composition": "minden-hivatalos-posta-posthorn-signal",
+      "variant": "phone-photo",
+      "role": "diagnostic",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "nagyvazsony-posthorn-phone.pdf",
+        "sha256": "d28e834033950b8c58a4496da046f591606eb5548477fb5a133fc81af2f3878c",
+        "inputKind": "phone-photo",
+        "pages": 1
+      },
+      "truth": {
+        "file": "nagyvazsony-posthorn-phone.musicxml",
+        "sha256": "f9fe278b7c6307599df1ffbfdb9a2a27b0ab854f193803b362bb4760a3799311"
+      },
+      "inventory": {
+        "measures": 9,
+        "events": 24,
+        "graces": 0,
+        "slurs": 0,
+        "ties": 0
+      },
+      "provenance": {
+        "title": "Minden hivatalos posta",
+        "collection": "Postamúzeum, Nagyvázsony",
+        "composer": "Joseph Haydn (attributed)",
+        "instrument": "postal horn (brass diagnostic)",
+        "photoAuthor": "TricksterWildcat",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "underlyingMusicLicense": "Public-domain historical postal call",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Sheet_music_for_post_signals_at_Nagyv%C3%A1zsony_post_museum.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Sheet_music_for_post_signals_at_Nagyv%C3%A1zsony_post_museum.jpg",
+        "sourceImageSha256": "733f8883e8a0f415b8f5e8bbdf1d0e7c6fac28748dcbedb182739dc92624e251",
+        "sourceImageSize": [
+          4032,
+          2268
+        ],
+        "sourceCrop": [
+          960,
+          535,
+          2035,
+          962
+        ],
+        "captureDateTimeOriginal": "2021-08-20T14:18:03",
+        "captureEvidence": "https://www.lacuna.fm/sheet-music-scanner",
+        "cameraModel": null,
+        "position": "First complete call on the display, top left",
+        "historicalChart": "https://acta.bibl.u-szeged.hu/67760/1/2001_negy_kereken_007-202.pdf#page=28",
+        "historicalAccount": "https://mek.oszk.hu/08000/08074/08074.pdf#page=86",
+        "systems": 2,
+        "visibleNoteheads": 23,
+        "referenceMethod": "Two independent manual reads of the photographed call, cross-checked with the historical chart",
+        "upstreamTrainingMembership": "unknown"
+      }
+    }
+  ]
+}

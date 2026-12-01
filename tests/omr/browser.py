@@ -84,6 +84,25 @@ def browser_page(browser, origin):
         context.close()
 
 
+def page_coverage(audit, rendered):
+    """Record the same page warnings shown by Dripping, where audit data exists."""
+    metadata = audit.get('metadata') if isinstance(audit, dict) else None
+    if not isinstance(metadata, list):
+        return dict(rendered=rendered, warningPages=None)
+    skipped, partial_pages = set(), set()
+    for item in metadata:
+        if not isinstance(item, dict) or item.get('source') != 'horizontal-five-line-image':
+            continue
+        page = item.get('page')
+        if type(page) is not int or not 0 <= page < rendered:
+            continue
+        if item.get('kind') == 'staff-evidence':
+            skipped.add(page + 1)
+        elif item.get('kind') == 'staff-coverage' and item.get('status') == 'partial':
+            partial_pages.add(page + 1)
+    return dict(rendered=rendered, warningPages=dict(skipped=sorted(skipped), partial=sorted(partial_pages - skipped)))
+
+
 def recognize(browser, origin, pin, pdf_path, dest, shared=False):
     package_url = f'{origin}/{pin["version"]}/'
     with browser_page(browser, origin) as (page, errors):
@@ -110,7 +129,8 @@ def recognize(browser, origin, pin, pdf_path, dest, shared=False):
     if 'worker' not in stages:
         raise ValueError('SDK did not return the initial Worker XML')
     stages['final'] = result.pop('xml')
-    (dest / 'audit.json').write_text(json.dumps(result.pop('audit'), indent=2) + '\n', encoding='utf-8')
+    audit = result.pop('audit')
+    (dest / 'audit.json').write_text(json.dumps(audit, indent=2) + '\n', encoding='utf-8')
     files = {}
     for stage, xml in stages.items():
         name = stage + '.musicxml'
@@ -125,7 +145,7 @@ def recognize(browser, origin, pin, pdf_path, dest, shared=False):
         rasters.append({**raster, 'file': name, 'sha256': sha256(payload).hexdigest()})
     if not rasters:
         raise ValueError('SDK returned no page rasters')
-    return stages, {**result, 'stages': files, 'rasters': rasters}
+    return stages, {**result, 'stages': files, 'rasters': rasters, 'pageCoverage': page_coverage(audit, len(rasters))}
 
 
 def read_crops(browser, origin, sdk_root, pin, crops):

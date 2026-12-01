@@ -1,0 +1,3239 @@
+{
+  "version": 1,
+  "freezeCommit": "2552ae044c4298fb7460e62b28dfb9fb844739c3",
+  "measurementCommit": "2be1690075ef3b4b60c82fd6bdb0f695c0c08c4f",
+  "freezeTree": "693a481dba7e49314a9ef4bd2a98e0960e14aaa3",
+  "chromiumSha256": "ce1ff960ce428a4a88b1b1c38516bdf1954a57fc24036161b7a0d8d0f8aec511",
+  "conversionDeadlineMs": 240000,
+  "schedule": "Both pins ran concurrently on one 4-vCPU Chromium runner",
+  "runs": {
+    "v20": {
+      "status": "failed",
+      "sdkVersion": "v20-page-coverage",
+      "sourceCommit": "3d782a84ef943e5b2153ec4368f70e8c6223dae2",
+      "pinSha256": "f7009c0ed566516f38487b31f9daa6b815790721d9166eabd782dbf2a19b05e3",
+      "models": {
+        "segnet": "6ed36640db4ef5d223098b6d5efe4eda97c66b24a2c72faab8a018c749003a8d",
+        "decoder": "99a6ac39770616bc1a20d6c409bb85fbbe21ba47f972984f9ef834fb5741b96f",
+        "encoder": "ee5767286c60dc3d567fe72b6560e7285261ede1535b4215153c199ab3057559"
+      },
+      "runtimeLockSha256": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "playwright": "1.62.0",
+      "browser": "156.0.8078.79",
+      "bridge": "jspi",
+      "manifestSha256": "b4375a0f9508d885187e67006ebdd14bb5fbdc47f4b65874af93ad2cb13ae106",
+      "holdoutSummary": {
+        "scope": "Descriptive input-case counts. Variants in a source family are dependent.",
+        "overall": {
+          "pdfScores": 9,
+          "scoredPdfScores": 4,
+          "strictEvents": {
+            "correct": 1068,
+            "truth": 5223,
+            "reading": 1426
+          },
+          "unscoredReferenceEvents": 3782,
+          "outcomes": {
+            "scored": 4,
+            "conversionFailed": 4,
+            "scoringFailed": 1,
+            "notRun": 0
+          },
+          "pages": {
+            "expectedKnown": 21,
+            "unknownExpectedScores": 0,
+            "renderedKnown": 9,
+            "unknownRenderedScores": 4,
+            "missingRastersKnown": 0,
+            "skipped": 0,
+            "partial": 0,
+            "withoutRecordedWarning": 9,
+            "unknownWarningRenderedPages": 0,
+            "unnotatedExpected": 2,
+            "unnotatedRenderedKnown": 0,
+            "unnotatedSkipped": 0,
+            "unnotatedPartial": 0,
+            "scoreSkipped": 0,
+            "scorePartial": 0
+          }
+        },
+        "byInputKind": {
+          "archive-scan": {
+            "pdfScores": 2,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 566,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 566,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 2,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 2,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 2,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "digital-pdf": {
+            "pdfScores": 4,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 285,
+              "truth": 3503,
+              "reading": 287
+            },
+            "unscoredReferenceEvents": 3216,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 2,
+              "scoringFailed": 1,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 14,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 4,
+              "unknownRenderedScores": 2,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 4,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "phone-photo": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 22,
+              "truth": 24,
+              "reading": 24
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 1,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 1,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 1,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "simulated-photo": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 14,
+              "truth": 287,
+              "reading": 286
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 2,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 2,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 2,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "simulated-scan": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 747,
+              "truth": 843,
+              "reading": 829
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 2,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 2,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 2,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          }
+        },
+        "byFamily": {
+          "lieding-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 983,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 983,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 3,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 983,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 983,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 3,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "mutopia-cavallini-fitzgerald": {
+            "pdfScores": 3,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 747,
+              "truth": 2185,
+              "reading": 829
+            },
+            "unscoredReferenceEvents": 1342,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 1,
+              "scoringFailed": 1,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 5,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 4,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 4,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "archive-scan": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 499,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 499,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 1,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              },
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 843,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 843,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 0,
+                  "scoringFailed": 1,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              },
+              "simulated-scan": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 747,
+                  "truth": 843,
+                  "reading": 829
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "nagyvazsony-post-museum-posthorn-signals": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 22,
+              "truth": 24,
+              "reading": 24
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 1,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 1,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 1,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "phone-photo": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 22,
+                  "truth": 24,
+                  "reading": 24
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 1,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 1,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 1,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "ned-gerhart-publications": {
+            "pdfScores": 2,
+            "scoredPdfScores": 2,
+            "strictEvents": {
+              "correct": 299,
+              "truth": 574,
+              "reading": 573
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 2,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 4,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 4,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 4,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 285,
+                  "truth": 287,
+                  "reading": 287
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              },
+              "simulated-photo": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 14,
+                  "truth": 287,
+                  "reading": 286
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "stephen-w-beatty-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 1390,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 1390,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 7,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 1390,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 1390,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 7,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 2,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "thompson-compleat-tutor-archive": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 67,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 67,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 1,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "archive-scan": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 67,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 67,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 1,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "cases": {
+        "beatty-1968-flute": {
+          "family": "stephen-w-beatty-publications",
+          "composition": "beatty-op-1968",
+          "status": "failed",
+          "inventory": {
+            "measures": 146,
+            "events": 1390,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 336
+          },
+          "source": {
+            "file": "beatty-1968-flute.pdf",
+            "sha256": "6a9b5a8dc56a6221e9805d1b008b7b16ff9ad04fd36147a0aab985bdbd630f4f",
+            "inputKind": "digital-pdf",
+            "pages": 7,
+            "unnotatedPages": [
+              1,
+              2
+            ]
+          },
+          "error": "Page.evaluate: AbortError: Score conversion cancelled",
+          "failureStage": "conversion"
+        },
+        "foltmar-g-major-flute": {
+          "family": "lieding-publications",
+          "composition": "foltmar-ijf-3-sonata-g-major",
+          "status": "failed",
+          "inventory": {
+            "measures": 143,
+            "events": 983,
+            "graces": 4,
+            "slurs": 175,
+            "ties": 10
+          },
+          "source": {
+            "file": "foltmar-g-major-flute.pdf",
+            "sha256": "07180cad500859f3ac9792f1dd10eae04b74413842f41b4e09481549de20520f",
+            "inputKind": "digital-pdf",
+            "pages": 3
+          },
+          "error": "Page.evaluate: AbortError: Score conversion cancelled",
+          "failureStage": "conversion"
+        },
+        "handel-hwv611-bass-clarinet": {
+          "family": "ned-gerhart-publications",
+          "composition": "handel-hwv-611",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 66,
+            "events": 287,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 10
+          },
+          "source": {
+            "file": "handel-hwv611-bass-clarinet.pdf",
+            "sha256": "5ac28c629f2a6c43840efc6c6ca6a2e0e12354fd6aa62780004de0d7f11fa886",
+            "inputKind": "digital-pdf",
+            "pages": 2
+          },
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-1.png",
+              "sha256": "1b7e3c0407b1347732e2a6930d9a815f2e1257ff9433f93bebfd3267ba0c27b6"
+            },
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-2.png",
+              "sha256": "19f01496b0f5281dc96ad7de0290b48c2fc841b34ad62ade2a92d9d0005c9f43"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "5a8f6205ac7cb81d2f442b8dacf760c45c81ea45c1108c38b332d5151f51372c"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "f86b5d31c7490466b8bc96bbb51de989d298bbff9599e5f78ee1eb9f63df58bf"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 287,
+                "reading": 287,
+                "correct": 285,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9930313588850174,
+                "recall": 0.9930313588850174,
+                "f1": 0.9930313588850174
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 241,
+                "correct": 240,
+                "missing": 0,
+                "extra": 1,
+                "precision": 0.995850622406639,
+                "recall": 1.0,
+                "f1": 0.997920997920998
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 65,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 1,
+                "beam": 64,
+                "core-event": 4,
+                "slur": 1,
+                "tied": 2,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 287,
+                "reading": 287,
+                "correct": 285,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9930313588850174,
+                "recall": 0.9930313588850174,
+                "f1": 0.9930313588850174
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 241,
+                "correct": 240,
+                "missing": 0,
+                "extra": 1,
+                "precision": 0.995850622406639,
+                "recall": 1.0,
+                "f1": 0.997920997920998
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 65,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 1,
+                "beam": 64,
+                "core-event": 4,
+                "slur": 1,
+                "tied": 2,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        },
+        "cavallini-caprice7-clarinet": {
+          "family": "mutopia-cavallini-fitzgerald",
+          "composition": "cavallini-thirty-caprices-no-7",
+          "status": "failed",
+          "inventory": {
+            "measures": 71,
+            "events": 843,
+            "graces": 0,
+            "slurs": 220,
+            "ties": 0
+          },
+          "source": {
+            "file": "cavallini-caprice7-clarinet.pdf",
+            "sha256": "88aa488d4f2d9ca78463245bc15dd0f83c61eb85d0a62cbcfdb8afc2d7fb0ab0",
+            "inputKind": "digital-pdf",
+            "pages": 2
+          },
+          "error": "not well-formed (invalid token): line 1, column 391298",
+          "failureStage": "scoring",
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-1.png",
+              "sha256": "1d82e02157d67758f34087a75064483feb291d19d399b92198118fffbcc1171d"
+            },
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-2.png",
+              "sha256": "0b6b05549e4ae3e3169209e31995a9c93a73001a41b8b97639e91424be2058bb"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "603c35ce0e4bc07d0caf849be00a0777d35355ac3bb2b6b214364c5b7f4700b9"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "528e0eb1c16bdd0b81f53702e5596191354bc0f296857f1e76cd8f68523e3da5"
+            }
+          },
+          "failureDiagnostics": {
+            "worker": {
+              "events": {
+                "truth": 843,
+                "reading": 843,
+                "correct": 843,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "attacks": {
+                "truth": 841,
+                "reading": 841,
+                "correct": 841,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 71,
+              "totalBars": 71,
+              "discrepanciesByCategory": {
+                "beam": 249,
+                "slur": 4
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 390,
+                  "truth": 392,
+                  "reading": 392
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "error": "not well-formed (invalid token): line 1, column 391298",
+              "nulBytes": 198
+            }
+          }
+        },
+        "marionets-cotillon": {
+          "family": "thompson-compleat-tutor-archive",
+          "composition": "marionets-cotillon",
+          "status": "failed",
+          "inventory": {
+            "measures": 16,
+            "events": 67,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 0
+          },
+          "source": {
+            "file": "marionets-cotillon.pdf",
+            "sha256": "39ff6cae2c59cf123f026fc7318377f6b056430fc5acf09c8797bc5edb148d0b",
+            "inputKind": "archive-scan",
+            "pages": 1
+          },
+          "error": "Page.evaluate: Error: Traceback (most recent call last):\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1252, in scan_with_tuplets\n    return scan(paths, progress, printed_tuplets=True)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1212, in scan\n    merged = _merge_pages(scores)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 243, in _merge_pages\n    raise ValueError(\"No music found on any page\")\nValueError: No music found on any page\n\n    at p.onmessage (http://127.0.0.1:45309/v20-page-coverage/sheetscan.js:18412:49)",
+          "failureStage": "conversion"
+        },
+        "handel-hwv611-bass-clarinet-simulated-photo": {
+          "family": "ned-gerhart-publications",
+          "composition": "handel-hwv-611",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 66,
+            "events": 287,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 10
+          },
+          "source": {
+            "file": "handel-hwv611-bass-clarinet-simulated-photo.pdf",
+            "sha256": "23ac8a518b593ddcc2a3161cc9de7b0fbb35cb9ba071b2c87a15316a36896cd1",
+            "inputKind": "simulated-photo",
+            "pages": 2
+          },
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-1.png",
+              "sha256": "6051dd2b49bb802492b3a07831ba59b3b425d398bcd0718a1d4dda77b6e83c16"
+            },
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-2.png",
+              "sha256": "ded9c34c4a9b5c393db9395bdc4e3fdcd64931cd0758ea8eeb6d50b10d11577a"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "435c4b56033d1c326ad9b64f6fb42372dd7f26d62961b9741632d00aea05879e"
+            },
+            "rests-repaired": {
+              "file": "rests-repaired.musicxml",
+              "sha256": "aa841a2a4cc956d1433a7bc9517664be00e31e09a1a64acedfdeb56cfa79e3f0"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "5270557988667383670883de9ed1f94a02975838343e9da1cf779fddbd9d6559"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 287,
+                "reading": 287,
+                "correct": 221,
+                "missing": 66,
+                "extra": 66,
+                "precision": 0.7700348432055749,
+                "recall": 0.7700348432055749,
+                "f1": 0.7700348432055749
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 240,
+                "correct": 174,
+                "missing": 66,
+                "extra": 66,
+                "precision": 0.725,
+                "recall": 0.725,
+                "f1": 0.725
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 54,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 132,
+                "beam": 157,
+                "clef": 14,
+                "core-event": 132,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "rests-repaired": {
+              "events": {
+                "truth": 287,
+                "reading": 286,
+                "correct": 14,
+                "missing": 273,
+                "extra": 272,
+                "precision": 0.04895104895104895,
+                "recall": 0.04878048780487805,
+                "f1": 0.04886561954624782
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 240,
+                "correct": 9,
+                "missing": 231,
+                "extra": 231,
+                "precision": 0.0375,
+                "recall": 0.0375,
+                "f1": 0.0375
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 11,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 462,
+                "beam": 337,
+                "clef": 15,
+                "core-event": 545,
+                "key": 1,
+                "meter": 1,
+                "tied": 20,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 287,
+                "reading": 286,
+                "correct": 14,
+                "missing": 273,
+                "extra": 272,
+                "precision": 0.04895104895104895,
+                "recall": 0.04878048780487805,
+                "f1": 0.04886561954624782
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 240,
+                "correct": 9,
+                "missing": 231,
+                "extra": 231,
+                "precision": 0.0375,
+                "recall": 0.0375,
+                "f1": 0.0375
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 11,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 462,
+                "beam": 337,
+                "clef": 15,
+                "core-event": 545,
+                "key": 1,
+                "meter": 1,
+                "tied": 20,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        },
+        "cavallini-caprice7-clarinet-simulated-scan": {
+          "family": "mutopia-cavallini-fitzgerald",
+          "composition": "cavallini-thirty-caprices-no-7",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 71,
+            "events": 843,
+            "graces": 0,
+            "slurs": 220,
+            "ties": 0
+          },
+          "source": {
+            "file": "cavallini-caprice7-clarinet-simulated-scan.pdf",
+            "sha256": "21fcbf7fe9f18aa67b566f2affd85dbf7f96c31d12223c6c66ce39f33408b839",
+            "inputKind": "simulated-scan",
+            "pages": 2
+          },
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-1.png",
+              "sha256": "ef56000026c5322612507cfd42c0a6cc54a841b83b6719a208a867cf48b473f2"
+            },
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-2.png",
+              "sha256": "93aaf6e055f55a0c7585e7b1f93d57044b3798a751a5986c1e6b4e8d5ae92a23"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "315d49ccfbd672787d099a96ac3376f92b9e52cd73d05fb76637f9658284315f"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "2d759ecac94ee6cc0cd14ce3dacbccfe7b24342449883802eb0f7302eb4f767b"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 843,
+                "reading": 829,
+                "correct": 747,
+                "missing": 96,
+                "extra": 82,
+                "precision": 0.9010856453558505,
+                "recall": 0.8861209964412812,
+                "f1": 0.8935406698564593
+              },
+              "attacks": {
+                "truth": 841,
+                "reading": 827,
+                "correct": 747,
+                "missing": 94,
+                "extra": 80,
+                "precision": 0.9032648125755743,
+                "recall": 0.8882282996432818,
+                "f1": 0.89568345323741
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 58,
+              "totalBars": 71,
+              "discrepanciesByCategory": {
+                "attack": 174,
+                "beam": 440,
+                "clef": 1,
+                "core-event": 178,
+                "key": 1,
+                "meter": 1,
+                "slur": 51,
+                "transpose": 1
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 376,
+                  "truth": 392,
+                  "reading": 384
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 843,
+                "reading": 829,
+                "correct": 747,
+                "missing": 96,
+                "extra": 82,
+                "precision": 0.9010856453558505,
+                "recall": 0.8861209964412812,
+                "f1": 0.8935406698564593
+              },
+              "attacks": {
+                "truth": 841,
+                "reading": 827,
+                "correct": 747,
+                "missing": 94,
+                "extra": 80,
+                "precision": 0.9032648125755743,
+                "recall": 0.8882282996432818,
+                "f1": 0.89568345323741
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 58,
+              "totalBars": 71,
+              "discrepanciesByCategory": {
+                "attack": 174,
+                "beam": 440,
+                "clef": 1,
+                "core-event": 178,
+                "key": 1,
+                "meter": 1,
+                "slur": 51,
+                "transpose": 1
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 376,
+                  "truth": 392,
+                  "reading": 384
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        },
+        "cavallini-op2-no2-clarinet-scan": {
+          "family": "mutopia-cavallini-fitzgerald",
+          "composition": "cavallini-caprice-op2-no2",
+          "status": "failed",
+          "inventory": {
+            "measures": 153,
+            "events": 499,
+            "graces": 0,
+            "slurs": 93,
+            "ties": 0
+          },
+          "source": {
+            "file": "cavallini-op2-no2-clarinet-scan.pdf",
+            "sha256": "e16fc6321a6795e9f3dde3681036f3ffd58ededc157d5f97dd1d2e369b98db0c",
+            "inputKind": "archive-scan",
+            "pages": 1
+          },
+          "error": "Page.evaluate: Error: Traceback (most recent call last):\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1252, in scan_with_tuplets\n    return scan(paths, progress, printed_tuplets=True)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1212, in scan\n    merged = _merge_pages(scores)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 243, in _merge_pages\n    raise ValueError(\"No music found on any page\")\nValueError: No music found on any page\n\n    at p.onmessage (http://127.0.0.1:45309/v20-page-coverage/sheetscan.js:18412:49)",
+          "failureStage": "conversion"
+        },
+        "nagyvazsony-posthorn-phone": {
+          "family": "nagyvazsony-post-museum-posthorn-signals",
+          "composition": "minden-hivatalos-posta-posthorn-signal",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 9,
+            "events": 24,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 0
+          },
+          "source": {
+            "file": "nagyvazsony-posthorn-phone.pdf",
+            "sha256": "d28e834033950b8c58a4496da046f591606eb5548477fb5a133fc81af2f3878c",
+            "inputKind": "phone-photo",
+            "pages": 1
+          },
+          "pageCoverage": {
+            "rendered": 1,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1343,
+              "height": 533,
+              "file": "page-1.png",
+              "sha256": "4c791f3479761e809bb5eb0ba907a6cb2dfc7205e39a442267eb94c0e55ef361"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "a7cfa20508e66d13e253c07fc9b3e02855f7ed90354dd871f6b25d3642c941f6"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "75c90e53aab63e7a144970be5efc29e10d71269a42f1262e0c2db4af4263d61f"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 24,
+                "reading": 24,
+                "correct": 22,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9166666666666666,
+                "recall": 0.9166666666666666,
+                "f1": 0.9166666666666666
+              },
+              "attacks": {
+                "truth": 23,
+                "reading": 23,
+                "correct": 21,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9130434782608695,
+                "recall": 0.9130434782608695,
+                "f1": 0.9130434782608695
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 0,
+              "totalBars": 9,
+              "discrepanciesByCategory": {
+                "attack": 4,
+                "beam": 21,
+                "core-event": 4,
+                "meter": 18
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 24,
+                "reading": 24,
+                "correct": 22,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9166666666666666,
+                "recall": 0.9166666666666666,
+                "f1": 0.9166666666666666
+              },
+              "attacks": {
+                "truth": 23,
+                "reading": 23,
+                "correct": 21,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9130434782608695,
+                "recall": 0.9130434782608695,
+                "f1": 0.9130434782608695
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 0,
+              "totalBars": 9,
+              "discrepanciesByCategory": {
+                "attack": 4,
+                "beam": 21,
+                "core-event": 4,
+                "meter": 18
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "v26": {
+      "status": "failed",
+      "sdkVersion": "v26-tuplet-fragments",
+      "sourceCommit": "56f28f93b135876067e84a5aeb98cb807a1f7d9a",
+      "pinSha256": "998bfa83e516975c5f248bc87c8f184fa4737eb637f72ebd9546022c5eda079f",
+      "models": {
+        "segnet": "6ed36640db4ef5d223098b6d5efe4eda97c66b24a2c72faab8a018c749003a8d",
+        "decoder": "99a6ac39770616bc1a20d6c409bb85fbbe21ba47f972984f9ef834fb5741b96f",
+        "encoder": "ee5767286c60dc3d567fe72b6560e7285261ede1535b4215153c199ab3057559"
+      },
+      "runtimeLockSha256": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "playwright": "1.62.0",
+      "browser": "156.0.8078.79",
+      "bridge": "jspi",
+      "manifestSha256": "b4375a0f9508d885187e67006ebdd14bb5fbdc47f4b65874af93ad2cb13ae106",
+      "holdoutSummary": {
+        "scope": "Descriptive input-case counts. Variants in a source family are dependent.",
+        "overall": {
+          "pdfScores": 9,
+          "scoredPdfScores": 4,
+          "strictEvents": {
+            "correct": 1068,
+            "truth": 5223,
+            "reading": 1426
+          },
+          "unscoredReferenceEvents": 3782,
+          "outcomes": {
+            "scored": 4,
+            "conversionFailed": 4,
+            "scoringFailed": 1,
+            "notRun": 0
+          },
+          "pages": {
+            "expectedKnown": 21,
+            "unknownExpectedScores": 0,
+            "renderedKnown": 9,
+            "unknownRenderedScores": 4,
+            "missingRastersKnown": 0,
+            "skipped": 0,
+            "partial": 0,
+            "withoutRecordedWarning": 9,
+            "unknownWarningRenderedPages": 0,
+            "unnotatedExpected": 2,
+            "unnotatedRenderedKnown": 0,
+            "unnotatedSkipped": 0,
+            "unnotatedPartial": 0,
+            "scoreSkipped": 0,
+            "scorePartial": 0
+          }
+        },
+        "byInputKind": {
+          "archive-scan": {
+            "pdfScores": 2,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 566,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 566,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 2,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 2,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 2,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "digital-pdf": {
+            "pdfScores": 4,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 285,
+              "truth": 3503,
+              "reading": 287
+            },
+            "unscoredReferenceEvents": 3216,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 2,
+              "scoringFailed": 1,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 14,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 4,
+              "unknownRenderedScores": 2,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 4,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "phone-photo": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 22,
+              "truth": 24,
+              "reading": 24
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 1,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 1,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 1,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "simulated-photo": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 14,
+              "truth": 287,
+              "reading": 286
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 2,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 2,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 2,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          },
+          "simulated-scan": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 747,
+              "truth": 843,
+              "reading": 829
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 2,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 2,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 2,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            }
+          }
+        },
+        "byFamily": {
+          "lieding-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 983,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 983,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 3,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 983,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 983,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 3,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "mutopia-cavallini-fitzgerald": {
+            "pdfScores": 3,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 747,
+              "truth": 2185,
+              "reading": 829
+            },
+            "unscoredReferenceEvents": 1342,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 1,
+              "scoringFailed": 1,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 5,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 4,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 4,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "archive-scan": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 499,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 499,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 1,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              },
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 843,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 843,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 0,
+                  "scoringFailed": 1,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              },
+              "simulated-scan": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 747,
+                  "truth": 843,
+                  "reading": 829
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "nagyvazsony-post-museum-posthorn-signals": {
+            "pdfScores": 1,
+            "scoredPdfScores": 1,
+            "strictEvents": {
+              "correct": 22,
+              "truth": 24,
+              "reading": 24
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 1,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 1,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 1,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 1,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "phone-photo": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 22,
+                  "truth": 24,
+                  "reading": 24
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 1,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 1,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 1,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "ned-gerhart-publications": {
+            "pdfScores": 2,
+            "scoredPdfScores": 2,
+            "strictEvents": {
+              "correct": 299,
+              "truth": 574,
+              "reading": 573
+            },
+            "unscoredReferenceEvents": 0,
+            "outcomes": {
+              "scored": 2,
+              "conversionFailed": 0,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 4,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 4,
+              "unknownRenderedScores": 0,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 4,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 285,
+                  "truth": 287,
+                  "reading": 287
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              },
+              "simulated-photo": {
+                "pdfScores": 1,
+                "scoredPdfScores": 1,
+                "strictEvents": {
+                  "correct": 14,
+                  "truth": 287,
+                  "reading": 286
+                },
+                "unscoredReferenceEvents": 0,
+                "outcomes": {
+                  "scored": 1,
+                  "conversionFailed": 0,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 2,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 2,
+                  "unknownRenderedScores": 0,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 2,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "stephen-w-beatty-publications": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 1390,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 1390,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 7,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 2,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "digital-pdf": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 1390,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 1390,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 7,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 2,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          },
+          "thompson-compleat-tutor-archive": {
+            "pdfScores": 1,
+            "scoredPdfScores": 0,
+            "strictEvents": {
+              "correct": 0,
+              "truth": 67,
+              "reading": 0
+            },
+            "unscoredReferenceEvents": 67,
+            "outcomes": {
+              "scored": 0,
+              "conversionFailed": 1,
+              "scoringFailed": 0,
+              "notRun": 0
+            },
+            "pages": {
+              "expectedKnown": 1,
+              "unknownExpectedScores": 0,
+              "renderedKnown": 0,
+              "unknownRenderedScores": 1,
+              "missingRastersKnown": 0,
+              "skipped": 0,
+              "partial": 0,
+              "withoutRecordedWarning": 0,
+              "unknownWarningRenderedPages": 0,
+              "unnotatedExpected": 0,
+              "unnotatedRenderedKnown": 0,
+              "unnotatedSkipped": 0,
+              "unnotatedPartial": 0,
+              "scoreSkipped": 0,
+              "scorePartial": 0
+            },
+            "byInputKind": {
+              "archive-scan": {
+                "pdfScores": 1,
+                "scoredPdfScores": 0,
+                "strictEvents": {
+                  "correct": 0,
+                  "truth": 67,
+                  "reading": 0
+                },
+                "unscoredReferenceEvents": 67,
+                "outcomes": {
+                  "scored": 0,
+                  "conversionFailed": 1,
+                  "scoringFailed": 0,
+                  "notRun": 0
+                },
+                "pages": {
+                  "expectedKnown": 1,
+                  "unknownExpectedScores": 0,
+                  "renderedKnown": 0,
+                  "unknownRenderedScores": 1,
+                  "missingRastersKnown": 0,
+                  "skipped": 0,
+                  "partial": 0,
+                  "withoutRecordedWarning": 0,
+                  "unknownWarningRenderedPages": 0,
+                  "unnotatedExpected": 0,
+                  "unnotatedRenderedKnown": 0,
+                  "unnotatedSkipped": 0,
+                  "unnotatedPartial": 0,
+                  "scoreSkipped": 0,
+                  "scorePartial": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "cases": {
+        "beatty-1968-flute": {
+          "family": "stephen-w-beatty-publications",
+          "composition": "beatty-op-1968",
+          "status": "failed",
+          "inventory": {
+            "measures": 146,
+            "events": 1390,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 336
+          },
+          "source": {
+            "file": "beatty-1968-flute.pdf",
+            "sha256": "6a9b5a8dc56a6221e9805d1b008b7b16ff9ad04fd36147a0aab985bdbd630f4f",
+            "inputKind": "digital-pdf",
+            "pages": 7,
+            "unnotatedPages": [
+              1,
+              2
+            ]
+          },
+          "error": "Page.evaluate: AbortError: Score conversion cancelled",
+          "failureStage": "conversion"
+        },
+        "foltmar-g-major-flute": {
+          "family": "lieding-publications",
+          "composition": "foltmar-ijf-3-sonata-g-major",
+          "status": "failed",
+          "inventory": {
+            "measures": 143,
+            "events": 983,
+            "graces": 4,
+            "slurs": 175,
+            "ties": 10
+          },
+          "source": {
+            "file": "foltmar-g-major-flute.pdf",
+            "sha256": "07180cad500859f3ac9792f1dd10eae04b74413842f41b4e09481549de20520f",
+            "inputKind": "digital-pdf",
+            "pages": 3
+          },
+          "error": "Page.evaluate: AbortError: Score conversion cancelled",
+          "failureStage": "conversion"
+        },
+        "handel-hwv611-bass-clarinet": {
+          "family": "ned-gerhart-publications",
+          "composition": "handel-hwv-611",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 66,
+            "events": 287,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 10
+          },
+          "source": {
+            "file": "handel-hwv611-bass-clarinet.pdf",
+            "sha256": "5ac28c629f2a6c43840efc6c6ca6a2e0e12354fd6aa62780004de0d7f11fa886",
+            "inputKind": "digital-pdf",
+            "pages": 2
+          },
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-1.png",
+              "sha256": "1b7e3c0407b1347732e2a6930d9a815f2e1257ff9433f93bebfd3267ba0c27b6"
+            },
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-2.png",
+              "sha256": "19f01496b0f5281dc96ad7de0290b48c2fc841b34ad62ade2a92d9d0005c9f43"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "5a8f6205ac7cb81d2f442b8dacf760c45c81ea45c1108c38b332d5151f51372c"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "52b66ae1d9bec91f6c09629a4b9a4bb6cac3488cde379e4bd69991b35d3b5115"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 287,
+                "reading": 287,
+                "correct": 285,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9930313588850174,
+                "recall": 0.9930313588850174,
+                "f1": 0.9930313588850174
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 241,
+                "correct": 240,
+                "missing": 0,
+                "extra": 1,
+                "precision": 0.995850622406639,
+                "recall": 1.0,
+                "f1": 0.997920997920998
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 65,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 1,
+                "beam": 64,
+                "core-event": 4,
+                "slur": 1,
+                "tied": 2,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 287,
+                "reading": 287,
+                "correct": 285,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9930313588850174,
+                "recall": 0.9930313588850174,
+                "f1": 0.9930313588850174
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 241,
+                "correct": 240,
+                "missing": 0,
+                "extra": 1,
+                "precision": 0.995850622406639,
+                "recall": 1.0,
+                "f1": 0.997920997920998
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 65,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 1,
+                "beam": 64,
+                "core-event": 4,
+                "slur": 1,
+                "tied": 2,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        },
+        "cavallini-caprice7-clarinet": {
+          "family": "mutopia-cavallini-fitzgerald",
+          "composition": "cavallini-thirty-caprices-no-7",
+          "status": "failed",
+          "inventory": {
+            "measures": 71,
+            "events": 843,
+            "graces": 0,
+            "slurs": 220,
+            "ties": 0
+          },
+          "source": {
+            "file": "cavallini-caprice7-clarinet.pdf",
+            "sha256": "88aa488d4f2d9ca78463245bc15dd0f83c61eb85d0a62cbcfdb8afc2d7fb0ab0",
+            "inputKind": "digital-pdf",
+            "pages": 2
+          },
+          "error": "not well-formed (invalid token): line 1, column 391561",
+          "failureStage": "scoring",
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-1.png",
+              "sha256": "1d82e02157d67758f34087a75064483feb291d19d399b92198118fffbcc1171d"
+            },
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-2.png",
+              "sha256": "0b6b05549e4ae3e3169209e31995a9c93a73001a41b8b97639e91424be2058bb"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "4d99aabc259763bab51f3adfc7caa04700e97142479eb410ca5bcc2b5bbe2883"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "53cb45d96fe3b4500ca5fd9109e462264c2697143af122b537e774705769a156"
+            }
+          },
+          "failureDiagnostics": {
+            "worker": {
+              "events": {
+                "truth": 843,
+                "reading": 843,
+                "correct": 843,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "attacks": {
+                "truth": 841,
+                "reading": 841,
+                "correct": 841,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 71,
+              "totalBars": 71,
+              "discrepanciesByCategory": {
+                "beam": 249,
+                "slur": 4
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 390,
+                  "truth": 392,
+                  "reading": 392
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "error": "not well-formed (invalid token): line 1, column 391561",
+              "nulBytes": 198
+            }
+          }
+        },
+        "marionets-cotillon": {
+          "family": "thompson-compleat-tutor-archive",
+          "composition": "marionets-cotillon",
+          "status": "failed",
+          "inventory": {
+            "measures": 16,
+            "events": 67,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 0
+          },
+          "source": {
+            "file": "marionets-cotillon.pdf",
+            "sha256": "39ff6cae2c59cf123f026fc7318377f6b056430fc5acf09c8797bc5edb148d0b",
+            "inputKind": "archive-scan",
+            "pages": 1
+          },
+          "error": "Page.evaluate: Error: Traceback (most recent call last):\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1252, in scan_with_tuplets\n    return scan(paths, progress, printed_tuplets=True)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1212, in scan\n    merged = _merge_pages(scores)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 243, in _merge_pages\n    raise ValueError(\"No music found on any page\")\nValueError: No music found on any page\n\n    at p.onmessage (http://127.0.0.1:41039/v26-tuplet-fragments/sheetscan.js:18485:49)",
+          "failureStage": "conversion"
+        },
+        "handel-hwv611-bass-clarinet-simulated-photo": {
+          "family": "ned-gerhart-publications",
+          "composition": "handel-hwv-611",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 66,
+            "events": 287,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 10
+          },
+          "source": {
+            "file": "handel-hwv611-bass-clarinet-simulated-photo.pdf",
+            "sha256": "23ac8a518b593ddcc2a3161cc9de7b0fbb35cb9ba071b2c87a15316a36896cd1",
+            "inputKind": "simulated-photo",
+            "pages": 2
+          },
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-1.png",
+              "sha256": "6051dd2b49bb802492b3a07831ba59b3b425d398bcd0718a1d4dda77b6e83c16"
+            },
+            {
+              "width": 1700,
+              "height": 2200,
+              "file": "page-2.png",
+              "sha256": "ded9c34c4a9b5c393db9395bdc4e3fdcd64931cd0758ea8eeb6d50b10d11577a"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "435c4b56033d1c326ad9b64f6fb42372dd7f26d62961b9741632d00aea05879e"
+            },
+            "rests-repaired": {
+              "file": "rests-repaired.musicxml",
+              "sha256": "aa841a2a4cc956d1433a7bc9517664be00e31e09a1a64acedfdeb56cfa79e3f0"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "8009aaca83007d02e8d2bb152fa5a2aa8f32168861ca6e51cebadaf278256cd2"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 287,
+                "reading": 287,
+                "correct": 221,
+                "missing": 66,
+                "extra": 66,
+                "precision": 0.7700348432055749,
+                "recall": 0.7700348432055749,
+                "f1": 0.7700348432055749
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 240,
+                "correct": 174,
+                "missing": 66,
+                "extra": 66,
+                "precision": 0.725,
+                "recall": 0.725,
+                "f1": 0.725
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 54,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 132,
+                "beam": 157,
+                "clef": 14,
+                "core-event": 132,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "rests-repaired": {
+              "events": {
+                "truth": 287,
+                "reading": 286,
+                "correct": 14,
+                "missing": 273,
+                "extra": 272,
+                "precision": 0.04895104895104895,
+                "recall": 0.04878048780487805,
+                "f1": 0.04886561954624782
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 240,
+                "correct": 9,
+                "missing": 231,
+                "extra": 231,
+                "precision": 0.0375,
+                "recall": 0.0375,
+                "f1": 0.0375
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 11,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 462,
+                "beam": 337,
+                "clef": 15,
+                "core-event": 545,
+                "key": 1,
+                "meter": 1,
+                "tied": 20,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 287,
+                "reading": 286,
+                "correct": 14,
+                "missing": 273,
+                "extra": 272,
+                "precision": 0.04895104895104895,
+                "recall": 0.04878048780487805,
+                "f1": 0.04886561954624782
+              },
+              "attacks": {
+                "truth": 240,
+                "reading": 240,
+                "correct": 9,
+                "missing": 231,
+                "extra": 231,
+                "precision": 0.0375,
+                "recall": 0.0375,
+                "f1": 0.0375
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 11,
+              "totalBars": 66,
+              "discrepanciesByCategory": {
+                "attack": 462,
+                "beam": 337,
+                "clef": 15,
+                "core-event": 545,
+                "key": 1,
+                "meter": 1,
+                "tied": 20,
+                "transpose": 66
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        },
+        "cavallini-caprice7-clarinet-simulated-scan": {
+          "family": "mutopia-cavallini-fitzgerald",
+          "composition": "cavallini-thirty-caprices-no-7",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 71,
+            "events": 843,
+            "graces": 0,
+            "slurs": 220,
+            "ties": 0
+          },
+          "source": {
+            "file": "cavallini-caprice7-clarinet-simulated-scan.pdf",
+            "sha256": "21fcbf7fe9f18aa67b566f2affd85dbf7f96c31d12223c6c66ce39f33408b839",
+            "inputKind": "simulated-scan",
+            "pages": 2
+          },
+          "pageCoverage": {
+            "rendered": 2,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-1.png",
+              "sha256": "ef56000026c5322612507cfd42c0a6cc54a841b83b6719a208a867cf48b473f2"
+            },
+            {
+              "width": 1653,
+              "height": 2338,
+              "file": "page-2.png",
+              "sha256": "93aaf6e055f55a0c7585e7b1f93d57044b3798a751a5986c1e6b4e8d5ae92a23"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "315d49ccfbd672787d099a96ac3376f92b9e52cd73d05fb76637f9658284315f"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "c1b5b1b9f4bc560339bd8b8bde7073e7c917fab37a4c868fcfc93781c1511d39"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 843,
+                "reading": 829,
+                "correct": 747,
+                "missing": 96,
+                "extra": 82,
+                "precision": 0.9010856453558505,
+                "recall": 0.8861209964412812,
+                "f1": 0.8935406698564593
+              },
+              "attacks": {
+                "truth": 841,
+                "reading": 827,
+                "correct": 747,
+                "missing": 94,
+                "extra": 80,
+                "precision": 0.9032648125755743,
+                "recall": 0.8882282996432818,
+                "f1": 0.89568345323741
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 58,
+              "totalBars": 71,
+              "discrepanciesByCategory": {
+                "attack": 174,
+                "beam": 440,
+                "clef": 1,
+                "core-event": 178,
+                "key": 1,
+                "meter": 1,
+                "slur": 51,
+                "transpose": 1
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 376,
+                  "truth": 392,
+                  "reading": 384
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 843,
+                "reading": 829,
+                "correct": 747,
+                "missing": 96,
+                "extra": 82,
+                "precision": 0.9010856453558505,
+                "recall": 0.8861209964412812,
+                "f1": 0.8935406698564593
+              },
+              "attacks": {
+                "truth": 841,
+                "reading": 827,
+                "correct": 747,
+                "missing": 94,
+                "extra": 80,
+                "precision": 0.9032648125755743,
+                "recall": 0.8882282996432818,
+                "f1": 0.89568345323741
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 58,
+              "totalBars": 71,
+              "discrepanciesByCategory": {
+                "attack": 174,
+                "beam": 440,
+                "clef": 1,
+                "core-event": 178,
+                "key": 1,
+                "meter": 1,
+                "slur": 51,
+                "transpose": 1
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 376,
+                  "truth": 392,
+                  "reading": 384
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        },
+        "cavallini-op2-no2-clarinet-scan": {
+          "family": "mutopia-cavallini-fitzgerald",
+          "composition": "cavallini-caprice-op2-no2",
+          "status": "failed",
+          "inventory": {
+            "measures": 153,
+            "events": 499,
+            "graces": 0,
+            "slurs": 93,
+            "ties": 0
+          },
+          "source": {
+            "file": "cavallini-op2-no2-clarinet-scan.pdf",
+            "sha256": "e16fc6321a6795e9f3dde3681036f3ffd58ededc157d5f97dd1d2e369b98db0c",
+            "inputKind": "archive-scan",
+            "pages": 1
+          },
+          "error": "Page.evaluate: Error: Traceback (most recent call last):\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1252, in scan_with_tuplets\n    return scan(paths, progress, printed_tuplets=True)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 1212, in scan\n    merged = _merge_pages(scores)\n  File \"/lib/python3.14/site-packages/pipeline.py\", line 243, in _merge_pages\n    raise ValueError(\"No music found on any page\")\nValueError: No music found on any page\n\n    at p.onmessage (http://127.0.0.1:41039/v26-tuplet-fragments/sheetscan.js:18485:49)",
+          "failureStage": "conversion"
+        },
+        "nagyvazsony-posthorn-phone": {
+          "family": "nagyvazsony-post-museum-posthorn-signals",
+          "composition": "minden-hivatalos-posta-posthorn-signal",
+          "status": "evaluated",
+          "inventory": {
+            "measures": 9,
+            "events": 24,
+            "graces": 0,
+            "slurs": 0,
+            "ties": 0
+          },
+          "source": {
+            "file": "nagyvazsony-posthorn-phone.pdf",
+            "sha256": "d28e834033950b8c58a4496da046f591606eb5548477fb5a133fc81af2f3878c",
+            "inputKind": "phone-photo",
+            "pages": 1
+          },
+          "pageCoverage": {
+            "rendered": 1,
+            "warningPages": {
+              "skipped": [],
+              "partial": []
+            }
+          },
+          "rasters": [
+            {
+              "width": 1343,
+              "height": 533,
+              "file": "page-1.png",
+              "sha256": "4c791f3479761e809bb5eb0ba907a6cb2dfc7205e39a442267eb94c0e55ef361"
+            }
+          ],
+          "xmlReceipts": {
+            "worker": {
+              "file": "worker.musicxml",
+              "sha256": "a7cfa20508e66d13e253c07fc9b3e02855f7ed90354dd871f6b25d3642c941f6"
+            },
+            "final": {
+              "file": "final.musicxml",
+              "sha256": "604dc627aad4238dc89b549e9aacc7e0e8081086d33215ed132504f5357065b6"
+            }
+          },
+          "stages": {
+            "worker": {
+              "events": {
+                "truth": 24,
+                "reading": 24,
+                "correct": 22,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9166666666666666,
+                "recall": 0.9166666666666666,
+                "f1": 0.9166666666666666
+              },
+              "attacks": {
+                "truth": 23,
+                "reading": 23,
+                "correct": 21,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9130434782608695,
+                "recall": 0.9130434782608695,
+                "f1": 0.9130434782608695
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 0,
+              "totalBars": 9,
+              "discrepanciesByCategory": {
+                "attack": 4,
+                "beam": 21,
+                "core-event": 4,
+                "meter": 18
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            },
+            "final": {
+              "events": {
+                "truth": 24,
+                "reading": 24,
+                "correct": 22,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9166666666666666,
+                "recall": 0.9166666666666666,
+                "f1": 0.9166666666666666
+              },
+              "attacks": {
+                "truth": 23,
+                "reading": 23,
+                "correct": 21,
+                "missing": 2,
+                "extra": 2,
+                "precision": 0.9130434782608695,
+                "recall": 0.9130434782608695,
+                "f1": 0.9130434782608695
+              },
+              "graces": {
+                "truth": 0,
+                "reading": 0,
+                "correct": 0,
+                "missing": 0,
+                "extra": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "exactBars": 0,
+              "totalBars": 9,
+              "discrepanciesByCategory": {
+                "attack": 4,
+                "beam": 21,
+                "core-event": 4,
+                "meter": 18
+              },
+              "printedMarks": {
+                "articulations": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                },
+                "ornaments": {
+                  "correct": 0,
+                  "truth": 0,
+                  "reading": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
