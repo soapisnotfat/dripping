@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "cohort": "feezell-sibelius-publication-holdout",
+  "evaluatorSource": "https://github.com/soapisnotfat/sheetscan/tree/33dd06488cc386b8ebfae929e5ea00e5a61efe74/bench",
+  "evaluators": {
+    "practice_metrics.py": "82dc2a42bd7e96401c8f5c2178e9c1b7effa2280946ac7c06dffbd07748c316b",
+    "qualification_v1.py": "53b22ef564bc8b8d62e2170203d17f3a922e58f7b3dcaa7659cfe5b4d33b9ebc"
+  },
+  "cases": [
+    {
+      "id": "first-noel-soprano-sax",
+      "family": "feezell-christmas-carols-volume-1",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "first-noel-soprano-sax.pdf",
+        "sha256": "6ecb28827b606ee845ddfc5a8225a350971e6c466d80b8a53b0dd2b1bbbe655b"
+      },
+      "truth": {
+        "file": "first-noel-soprano-sax.musicxml",
+        "sha256": "17573a32109fbef59ad7f7cd1ce12cf567a9458dd972a27008843d49d7f879dc"
+      },
+      "inventory": {
+        "measures": 25,
+        "events": 73,
+        "graces": 0,
+        "slurs": 12,
+        "ties": 0
+      },
+      "provenance": {
+        "title": "The First Noel",
+        "publication": "Christmas Carols, Volume 1 (Band or Orchestra)",
+        "arranger": "Mark Feezell",
+        "instrument": "soprano-sax",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePdf": "https://drfeezell.com/wp-content/uploads/christmas-carols-vol-1-band-orchestra-06-soprano-sax.pdf",
+        "sourcePdfSha256": "df2c943ad6cd6a5b724681a7e58a9b54e4cddd5d98fdd78b563a6f3371252410",
+        "page": 1,
+        "sourceArchive": "https://drfeezell.com/wp-content/uploads/christmas-carols-vol-1-band-orchestra-sourcefiles.zip",
+        "sourceArchiveSha256": "76b7c731577bde32a638240fffa0c57e3f1be19959725b193f5d2d12dd675fb0",
+        "sourceMusicXML": "christmas-carols-vol-1-band-orchestra.musicxml",
+        "sourceMusicXMLSha256": "538f9a621a57114b925b3f5c6904f73e471c6cc6a8316f7879b4ebfd47182dda",
+        "sourcePart": "P6",
+        "sourceMeasureIndices": [
+          1,
+          25
+        ],
+        "engraving": {
+          "application": "Sibelius 23.11.1",
+          "font": "Opus",
+          "pages": 1
+        },
+        "visibleNoteheads": 73
+      }
+    },
+    {
+      "id": "midnight-clear-bassoon",
+      "family": "feezell-christmas-carols-volume-1",
+      "kind": "pdf",
+      "issues": [
+        30
+      ],
+      "source": {
+        "file": "midnight-clear-bassoon.pdf",
+        "sha256": "8c53085c1013d6074fe8c8e5998689f3be4f10981102355eae2f4b90e5e670ea"
+      },
+      "truth": {
+        "file": "midnight-clear-bassoon.musicxml",
+        "sha256": "34d7aeb401a3ac220a43898dc50f5a94f2a71b7c5722ea67429a266c9db932c5"
+      },
+      "inventory": {
+        "measures": 17,
+        "events": 52,
+        "graces": 0,
+        "slurs": 11,
+        "ties": 8
+      },
+      "provenance": {
+        "title": "It Came Upon the Midnight Clear",
+        "publication": "Christmas Carols, Volume 1 (Band or Orchestra)",
+        "arranger": "Mark Feezell",
+        "instrument": "bassoon",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePdf": "https://drfeezell.com/wp-content/uploads/christmas-carols-vol-1-band-orchestra-10-bassoon.pdf",
+        "sourcePdfSha256": "0221584ab8d924e29f850f11c04d7879b3cddef4a62d9cb799007744781edcc0",
+        "page": 3,
+        "sourceArchive": "https://drfeezell.com/wp-content/uploads/christmas-carols-vol-1-band-orchestra-sourcefiles.zip",
+        "sourceArchiveSha256": "76b7c731577bde32a638240fffa0c57e3f1be19959725b193f5d2d12dd675fb0",
+        "sourceMusicXML": "christmas-carols-vol-1-band-orchestra.musicxml",
+        "sourceMusicXMLSha256": "538f9a621a57114b925b3f5c6904f73e471c6cc6a8316f7879b4ebfd47182dda",
+        "sourcePart": "P10",
+        "sourceMeasureIndices": [
+          47,
+          63
+        ],
+        "engraving": {
+          "application": "Sibelius 23.11.1",
+          "font": "Opus",
+          "pages": 1
+        },
+        "visibleNoteheads": 52
+      }
+    }
+  ]
+}

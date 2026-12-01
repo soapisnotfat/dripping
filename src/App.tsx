@@ -38,7 +38,7 @@ import { probeInput } from './lib/input';
 import { peaks } from './lib/audio';
 import { demoFiles } from './lib/demo';
 import { ScoreView, type CursorMode } from './components/ScoreView';
-import { PdfRecognitionNotice, PdfSource } from './components/PdfSource';
+import { PdfRecognitionNotice, PdfSource, usePdfRecognitionReview } from './components/PdfSource';
 import { Timeline, type Waveform } from './components/Timeline';
 import { Modal, ImportDialog, AlignmentDialog, ExportDialog } from './components/dialogs';
 import { PitchCorrectionDialog } from './components/dialogs/PitchCorrectionDialog';
@@ -88,7 +88,9 @@ export default function App() {
     [error, setError] = useState(''),
     [saved, setSaved] = useState('saved'),
     [ready, setReady] = useState(false);
-  const [viewPdf, setViewPdf] = useState(false);
+  const [viewPdf, setViewPdf] = useState(false),
+    [pdfPage, setPdfPage] = useState(1),
+    [pdfReviewJump, setPdfReviewJump] = useState(0);
   const [zoom, setZoom] = useState(0.9),
     [scale, setScale] = useState(42),
     [followScore, setFollowScore] = useState(true),
@@ -143,6 +145,10 @@ export default function App() {
     sourceId: string;
     progress: ConversionProgress;
   } | null>(null);
+  const pdfReview = usePdfRecognitionReview(
+    project?.id,
+    pdfActivity?.projectId !== project?.id ? project?.scoreConversion?.auditAssetId : undefined,
+  );
   const durable = useRef(new Map<string, number>()),
     drafts = useRef(new Map<string, Project>()),
     stagedAssets = useRef(new Map<string, Map<string, Asset>>());
@@ -256,6 +262,10 @@ export default function App() {
       p = normalized;
       clearTimeout(saveTimer.current);
       transport.reset();
+      if (prior?.id !== p.id) {
+        setViewPdf(false);
+        setPdfPage(1);
+      }
       pRef.current = p;
       setProject(p);
       setPosition(p.position);
@@ -357,7 +367,6 @@ export default function App() {
       }
     }
   };
-  useEffect(() => setViewPdf(false), [project?.id]);
   useEffect(() => {
     const key = project?.pdfSource ? `${project.id}:${project.pdfSource.id}` : null;
     if (key && pdfAuto.current === key) void startPdfRecognition();
@@ -1380,19 +1389,25 @@ export default function App() {
                 ))}
               </details>
             )}
-            {!!project.scoreConversion && pdfActivity?.projectId !== project.id && (
+            {pdfReview && (
               <PdfRecognitionNotice
-                key={project.scoreConversion.auditAssetId}
-                auditAssetId={project.scoreConversion.auditAssetId}
-                projectId={project.id}
+                gaps={pdfReview}
                 locale={locale}
+                onOpenPage={(page) => {
+                  setPdfPage(page);
+                  setViewPdf(true);
+                  setPdfReviewJump((jump) => jump + 1);
+                }}
               />
             )}
             {(project.pdfSource || project.scoreConversion) && project.score && (
               <button
                 className="pdf-view-toggle"
                 aria-pressed={viewPdf}
-                onClick={() => setViewPdf(!viewPdf)}
+                onClick={() => {
+                  setPdfPage(1);
+                  setViewPdf(!viewPdf);
+                }}
               >
                 {viewPdf
                   ? t('查看识别谱面', 'View recognized score')
@@ -1401,9 +1416,14 @@ export default function App() {
             )}
             {(project.pdfSource || project.scoreConversion) && (!project.score || viewPdf) ? (
               <PdfSource
+                key={project.id}
                 project={project}
                 locale={locale}
                 zoom={zoom / 0.9}
+                page={pdfPage}
+                onPageChange={setPdfPage}
+                regions={pdfReview?.regions}
+                reviewJump={pdfReviewJump}
                 progress={
                   pdfActivity?.projectId === project.id &&
                   pdfActivity.sourceId === project.pdfSource?.id
