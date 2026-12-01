@@ -17998,7 +17998,7 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	"♯": 1,
 	b: -1,
 	"♭": -1
-}, bo = {
+}, bo = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, xo = {
 	"": "#",
 	"": "b",
 	"": "q",
@@ -18032,7 +18032,7 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	"𝅘𝅥𝅯": "n16",
 	"𝅘𝅥𝅰": "n32",
 	"𝅘𝅥𝅱": "n64"
-}, xo = {
+}, So = {
 	q: "quarter",
 	h: "half",
 	e: "eighth",
@@ -18040,8 +18040,8 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	n16: "16th",
 	n32: "32nd",
 	n64: "64th"
-}, So = /(?:\b(q|h|e|w|n16|n32|n64)\s*(\.?))?\s*=\s*(?:c(?:irc)?a\.?\s*)?(\d{2,3})(?!\d)/, Co = /* @__PURE__ */ RegExp("\\b(grave|largo|larghetto|lento|adagio|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo)\\b", "i");
-function wo(e) {
+}, Co = /(?:\b(q|h|e|w|n16|n32|n64)\s*(\.?))?\s*=\s*(?:c(?:irc)?a\.?\s*)?(\d{2,3})(?!\d)/, wo = /* @__PURE__ */ RegExp("\\b(grave|largo|larghetto|lento|adagio|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo)\\b", "i");
+function To(e) {
 	let t = "", n = e.map((e) => {
 		t && (t += " ");
 		let n = t.length;
@@ -18051,21 +18051,21 @@ function wo(e) {
 			end: t.length
 		};
 	}), r = [];
-	for (let i of t.matchAll(new RegExp(So.source, "g"))) {
+	for (let i of t.matchAll(new RegExp(Co.source, "g"))) {
 		if (+i[3] <= 0) continue;
-		let t = n.filter((e) => e.end > i.index && e.start < i.index + i[0].length), a = t.map((e) => e.token), o = t[0], s = i[1] ? i.index + i[0].indexOf(i[1]) : -1, c = t.some((e) => (e.token.unitProofs ?? []).some((t) => e.start + t.at === s && t.unit === xo[i[1]])), l = o.token.x + o.token.w * Math.max(0, i.index - o.start) / o.token.str.length, u = e.filter((e) => Co.test(e.str) && e.x <= l && l - e.x - e.w < 3 * e.h).at(-1);
+		let t = n.filter((e) => e.end > i.index && e.start < i.index + i[0].length), a = t.map((e) => e.token), o = t[0], s = i[1] ? i.index + i[0].indexOf(i[1]) : -1, c = t.some((e) => (e.token.unitProofs ?? []).some((t) => e.start + t.at === s && t.unit === So[i[1]])), l = o.token.x + o.token.w * Math.max(0, i.index - o.start) / o.token.str.length, u = e.filter((e) => wo.test(e.str) && e.x <= l && l - e.x - e.w < 3 * e.h).at(-1);
 		r.push({
 			tokens: [.../* @__PURE__ */ new Set([...a, ...u ? [u] : []])],
 			x: l,
 			bpm: +i[3],
-			unit: xo[i[1]] ?? null,
+			unit: So[i[1]] ?? null,
 			dotted: !!i[2],
 			unitEvidence: i[1] ? c ? "source-glyph" : "explicit-unit-text" : "unknown",
 			words: u?.str.replace(/\(?\s*\S?\.?\s*=.*$/, "").trim()
 		});
 	}
 	if (!r.length) {
-		let t = e.find((e) => Co.test(e.str));
+		let t = e.find((e) => wo.test(e.str));
 		t && r.push({
 			tokens: [t],
 			x: t.x,
@@ -18077,16 +18077,23 @@ function wo(e) {
 	}
 	return r;
 }
-function To(e) {
+function Eo(e) {
+	e = e.map((e) => {
+		let t = e.str.replace(bo, "");
+		return t === e.str ? e : {
+			...e,
+			str: t
+		};
+	}).filter((e) => e.str);
 	let t = /* @__PURE__ */ new Set(), n = [];
 	for (let r of e) {
-		let i = bo[r.str.trim()];
-		if (!xo[i]) continue;
+		let i = xo[r.str.trim()];
+		if (!So[i]) continue;
 		let a = e.filter((e) => e !== r && e.x >= r.x + r.w - .15 * r.h && Math.abs(e.y - r.y) < .35 * Math.max(e.h, r.h)).sort((e, t) => e.x - t.x), o = r.x + r.w, s = !1, c = [r], l;
 		for (let e of a) {
 			if (e.x - o > .55 * r.h) break;
 			let t = e.str.trim();
-			if (!s && (bo[t] === "." || t === ".")) s = !0, c.push(e), o = e.x + e.w;
+			if (!s && (xo[t] === "." || t === ".")) s = !0, c.push(e), o = e.x + e.w;
 			else {
 				/^=\s*(?:c(?:irc)?a\.?\s*)?(?:\d{2,3})?$/.test(t) && (l = e, c.push(e));
 				break;
@@ -18109,13 +18116,13 @@ function To(e) {
 	let r = [...e.filter((e) => !t.has(e)), ...n].map((e) => {
 		let t = "", n = e.sourceBeat || e.tempoEvidence ? [{
 			at: 0,
-			unit: e.tempoEvidence?.unit ?? xo[e.str.match(/^(q|h|e|w|n16|n32|n64)/)?.[0]]
+			unit: e.tempoEvidence?.unit ?? So[e.str.match(/^(q|h|e|w|n16|n32|n64)/)?.[0]]
 		}] : [];
 		for (let r of e.str) {
-			let e = bo[r] ?? (/[\uE000-\uF8FF]/u.test(r) ? "" : r);
-			xo[bo[r]] && n.push({
+			let e = xo[r] ?? (/[\uE000-\uF8FF]/u.test(r) ? "" : r);
+			So[xo[r]] && n.push({
 				at: t.length,
-				unit: xo[bo[r]]
+				unit: So[xo[r]]
 			}), t += e;
 		}
 		return {
@@ -18163,7 +18170,7 @@ function $(e, t, n, r = {}) {
 	for (let [e, t] of Object.entries(r)) i.setAttribute(e, t);
 	return i;
 }
-function Eo(e, [, t, n, r, i, a], o) {
+function Do(e, [, t, n, r, i, a], o) {
 	let s = $(e, "harmony"), c = s.appendChild($(e, "root"));
 	if (c.append($(e, "root-step", t)), n && c.append($(e, "root-alter", yo[n])), s.append($(e, "kind", vo[r] ?? "other", { text: r })), i) {
 		let t = s.appendChild($(e, "bass"));
@@ -18171,7 +18178,7 @@ function Eo(e, [, t, n, r, i, a], o) {
 	}
 	return o && s.append($(e, "offset", o)), s;
 }
-var Do = (e) => {
+var Oo = (e) => {
 	let t = /-p(\d+)-(\d+)-(\d+)$/.exec(e ?? "");
 	return t && {
 		page: +t[1],
@@ -18179,7 +18186,7 @@ var Do = (e) => {
 		y: +t[3]
 	};
 };
-function Oo(e, t, n = {}) {
+function ko(e, t, n = {}) {
 	let r = e.querySelector("miscellaneous-field[name=\"staff-layout\"]"), i = n.layout ?? JSON.parse(r?.textContent ?? "[]"), a = r?.parentNode;
 	r?.remove(), a && !a.children.length && a.remove();
 	let o = {
@@ -18194,7 +18201,7 @@ function Oo(e, t, n = {}) {
 	});
 	let l = i.findIndex((e) => e?.length), u = /* @__PURE__ */ new Map();
 	for (let t of e.querySelectorAll("note[id]")) {
-		let e = Do(t.getAttribute("id")), n = e && i[e.page];
+		let e = Oo(t.getAttribute("id")), n = e && i[e.page];
 		if (!n?.length || t.querySelector(":scope > chord, :scope > grace")) continue;
 		let r = ([, t, , n]) => Math.max(t - e.y, e.y - n, 0), a = n.reduce((e, t, i) => r(t) < r(n[e]) ? i : e, 0), o = `${e.page}/${a}`;
 		u.set(o, [...u.get(o) ?? [], {
@@ -18239,7 +18246,7 @@ function Oo(e, t, n = {}) {
 		let g = /* @__PURE__ */ new Map();
 		for (let t of h) {
 			t.sort((e, t) => e.x - t.x);
-			let i = c(t[0]), a = n.map((e, t) => [i - e[3], t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], f = n.map((e, t) => [e[1] - i, t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], p = (e) => (n[e][3] - n[e][1]) / 4, m = f && (!a || f[0] < a[0]), h = wo(t);
+			let i = c(t[0]), a = n.map((e, t) => [i - e[3], t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], f = n.map((e, t) => [e[1] - i, t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], p = (e) => (n[e][3] - n[e][1]) / 4, m = f && (!a || f[0] < a[0]), h = To(t);
 			if (h.length) {
 				let i = /* @__PURE__ */ new Set();
 				for (let t of h) {
@@ -18313,7 +18320,7 @@ function Oo(e, t, n = {}) {
 				t.forEach((t, n) => {
 					if (!v[n] || !_.length || Math.abs(t.h - r) > .12 * r) return;
 					let { anchor: i, offset: a } = d(_, t.x, p(f[1]));
-					i.el.parentNode.insertBefore(Eo(e, v[n], a), i.el), o.chords++;
+					i.el.parentNode.insertBefore(Do(e, v[n], a), i.el), o.chords++;
 				});
 			} else if (a[0] < 10 * p(a[1]) && y < .5 * t.length) {
 				let n = t.flatMap((e) => {
@@ -18348,11 +18355,13 @@ function Oo(e, t, n = {}) {
 	let f = e.querySelector("score-partwise > identification");
 	f || (f = $(e, "identification"), e.documentElement.insertBefore(f, e.querySelector("score-partwise > defaults, score-partwise > credit, score-partwise > part-list, score-partwise > part")));
 	let p = f.querySelector(":scope > miscellaneous");
-	return p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove(), p.append($(e, "miscellaneous-field", JSON.stringify(s), { name: "metadata-audit" })), o.metadataAudit = s, o;
+	p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove();
+	let m = JSON.stringify(s).replace(bo, (e) => `\\u${e.charCodeAt(0).toString(16).padStart(4, "0")}`);
+	return p.append($(e, "miscellaneous-field", m, { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var ko = "v28-meter-confirmation", Ao = "v28-meter-confirmation";
-function jo() {
+var Ao = "v29-safe-postprocessing", jo = "v29-safe-postprocessing";
+function Mo() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
 		jspi: e,
@@ -18360,7 +18369,7 @@ function jo() {
 		supported: e || !!t
 	};
 }
-async function Mo(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
+async function No(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
 	let a = await La(e, (e) => n({
 		phase: "preview",
 		page: e
@@ -18389,7 +18398,7 @@ async function Mo(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}
 		a.forEach((e) => URL.revokeObjectURL(e.url));
 	}
 }
-function No(e = {}) {
+function Po(e = {}) {
 	let t = null;
 	return {
 		async convert(n, r = {}) {
@@ -18399,7 +18408,7 @@ function No(e = {}) {
 			let a = r.signal ?? e.signal, o = () => i.abort(a.reason);
 			a?.aborted && o(), a?.addEventListener("abort", o, { once: !0 });
 			try {
-				return await Po(n, {
+				return await Fo(n, {
 					...e,
 					...r,
 					signal: i.signal
@@ -18416,11 +18425,11 @@ function No(e = {}) {
 		}
 	};
 }
-async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
+async function Fo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
 	let o = new URL(".", "" + import.meta.url), s = Xa(Ka(/\/(?:src|assets)\/$/.test(o.pathname) ? new URL("..", o).href : o.href, {
 		signal: t,
 		onProgress: n
-	})), c = jo(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
+	})), c = Mo(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
 		if (t?.aborted) throw l();
 	};
 	if (u(), !c.supported || i && !c.sharedMemory) {
@@ -18453,7 +18462,7 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		let l = Promise.all(o.map((e) => e.text.length ? e.text : s.ocr(e)));
 		l.catch(() => {}), p = new Worker(new URL(
 			/* @vite-ignore */
-			new URL("assets/omr.worker-DPazyk-t.js", import.meta.url).href,
+			new URL("assets/omr.worker-DHLv7V_9.js", import.meta.url).href,
 			"" + import.meta.url
 		), { type: "module" });
 		let g = (e, t = []) => new Promise((n, r) => {
@@ -18514,7 +18523,7 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 			text: "Reading printed text…"
 		});
 		let w = await b(po(o, await b(l), x, { readTempoNumber: s.readNumber }));
-		Oo(x, w.text.map(To), w), u();
+		ko(x, w.text.map(Eo), w), u();
 		let T = JSON.parse(x.querySelector("miscellaneous-field[name=\"conversion-audit\"]")?.textContent ?? "{}");
 		return T.metadata = JSON.parse(x.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.textContent ?? "[]"), {
 			musicxml: new XMLSerializer().serializeToString(x),
@@ -18524,7 +18533,7 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 				width: t,
 				height: n
 			})),
-			recognizerVersion: ko,
+			recognizerVersion: Ao,
 			bridge: y.bridge,
 			milliseconds: performance.now() - d
 		};
@@ -18532,4 +18541,4 @@ async function Po(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		t?.aborted && await _?.catch(() => {}), t?.removeEventListener("abort", y), p?.terminate(), m?.terminate(), s.close(), f.forEach((e) => URL.revokeObjectURL(e));
 	}
 }
-export { ko as RECOGNIZER_VERSION, Ao as SDK_VERSION, jo as capabilities, Po as convertScore, No as createScoreConverter, Mo as renderPreview };
+export { Ao as RECOGNIZER_VERSION, jo as SDK_VERSION, Mo as capabilities, Fo as convertScore, Po as createScoreConverter, No as renderPreview };
