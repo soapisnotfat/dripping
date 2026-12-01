@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "manifestSha256": "4b89aa7e53ee64988d0f1ef48500c1dde84ae79ef7b90e4369629ed111958883",
+  "manifestSha256": "15cc834601208c3dd75cbe8d9efab77a133c2f08836f6359b7826b4145ec4306",
   "appCommit": "8ca941ad9f2f29b769aca21b33629d688c71d785",
   "pinSha256": "88faa753c8df86a630811624121eedbe1bd227f67a7bad5643ea159ce5153807",
   "sdkVersion": "v15-notation-metadata",
@@ -112,6 +112,119 @@
       ],
       "workerSha256": "7a7ed4bdcb136b54980e51f82c3bd8fd519ddb742f5514f89182f7c0cc09c65b",
       "finalSha256": "3713313dd7fe4906264c3c8022d4364a4ce0d6e4d416951b36995a85b69fde39",
+      "discrepancies": [
+        {
+          "category": "key",
+          "operation": "different",
+          "count": 1,
+          "item": {
+            "part": 1,
+            "measure": 1,
+            "staff": "1",
+            "onset": "0",
+            "expected": [
+              ["A", "0"],
+              ["B", "0"],
+              ["C", "0"],
+              ["D", "0"],
+              ["E", "0"],
+              ["F", "0"],
+              ["G", "0"]
+            ],
+            "observed": null
+          }
+        },
+        {
+          "category": "key",
+          "operation": "different",
+          "count": 1,
+          "item": {
+            "part": 1,
+            "measure": 2,
+            "staff": "1",
+            "onset": "0",
+            "expected": [
+              ["A", "0"],
+              ["B", "0"],
+              ["C", "0"],
+              ["D", "0"],
+              ["E", "0"],
+              ["F", "0"],
+              ["G", "0"]
+            ],
+            "observed": null
+          }
+        },
+        {
+          "category": "key",
+          "operation": "different",
+          "count": 1,
+          "item": {
+            "part": 1,
+            "measure": 3,
+            "staff": "1",
+            "onset": "0",
+            "expected": [
+              ["A", "0"],
+              ["B", "0"],
+              ["C", "0"],
+              ["D", "0"],
+              ["E", "0"],
+              ["F", "0"],
+              ["G", "0"]
+            ],
+            "observed": null
+          }
+        },
+        {
+          "category": "key",
+          "operation": "different",
+          "count": 1,
+          "item": {
+            "part": 1,
+            "measure": 4,
+            "staff": "1",
+            "onset": "0",
+            "expected": [
+              ["A", "0"],
+              ["B", "0"],
+              ["C", "0"],
+              ["D", "0"],
+              ["E", "0"],
+              ["F", "0"],
+              ["G", "0"]
+            ],
+            "observed": null
+          }
+        }
+      ]
+    },
+    "quintuplet-scan-rule": {
+      "strictCoreEvents": {
+        "correct": 18,
+        "truth": 18,
+        "reading": 18
+      },
+      "graceEvents": {
+        "correct": 0,
+        "truth": 0,
+        "reading": 0
+      },
+      "observedWith": {
+        "sourceCommit": "e29a968ea79272e54346e356133dd8b5ee97bb39",
+        "browser": "156.0.8078.79",
+        "bridge": "jspi"
+      },
+      "rasters": [
+        {
+          "width": 1652,
+          "height": 2338,
+          "file": "page-1.png",
+          "sha256": "d8e92618029ea9afe7b3ff327a953907dfd86e31dd083bfbd7a119f5a007b658"
+        }
+      ],
+      "workerSha256": "61d9d0203f8e4fe2451342d88b018a48ac9ea6b64a0d827ab6bb45c46fc3b42d",
+      "finalSha256": "f896d91c14f02e2bf598876dca02f0b850a8ad3d0a389fe6a63a7b4a0134eef1",
       "discrepancies": [
         {
           "category": "key",
