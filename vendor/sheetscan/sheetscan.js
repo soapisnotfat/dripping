@@ -18173,7 +18173,16 @@ function $(e, t, n, r = {}) {
 	for (let [e, t] of Object.entries(r)) i.setAttribute(e, t);
 	return i;
 }
-function Ao(e, [, t, n, r, i, a], o) {
+function Ao(e, t, n) {
+	let r = t ? t.previousElementSibling : e.lastElementChild;
+	for (; r && !(r.matches("backup, forward") || r.localName === "note" && !r.querySelector(":scope > grace")); r = r.previousElementSibling) if (r.matches("direction") && +(r.querySelector(":scope > offset")?.textContent ?? 0) == 0) {
+		if (n.bpm) {
+			if ([...r.querySelectorAll(":scope > direction-type > metronome")].some((e) => +e.querySelector(":scope > per-minute")?.textContent === n.bpm && e.querySelector(":scope > beat-unit")?.textContent === n.unit && e.querySelectorAll(":scope > beat-unit-dot").length === Number(n.dotted))) return !0;
+		} else if ([...r.querySelectorAll(":scope > direction-type > words")].some((e) => e.textContent.trim() === n.words)) return !0;
+	}
+	return !1;
+}
+function jo(e, [, t, n, r, i, a], o) {
 	let s = $(e, "harmony"), c = s.appendChild($(e, "root"));
 	if (c.append($(e, "root-step", t)), n && c.append($(e, "root-alter", Co[n])), s.append($(e, "kind", So[r] ?? "other", { text: r })), i) {
 		let t = s.appendChild($(e, "bass"));
@@ -18181,7 +18190,7 @@ function Ao(e, [, t, n, r, i, a], o) {
 	}
 	return o && s.append($(e, "offset", o)), s;
 }
-var jo = (e) => {
+var Mo = (e) => {
 	let t = /-p(\d+)-(\d+)-(\d+)$/.exec(e ?? "");
 	return t && {
 		page: +t[1],
@@ -18189,7 +18198,7 @@ var jo = (e) => {
 		y: +t[3]
 	};
 };
-function Mo(e, t, n = {}) {
+function No(e, t, n = {}) {
 	let r = e.querySelector("miscellaneous-field[name=\"staff-layout\"]"), i = n.layout ?? JSON.parse(r?.textContent ?? "[]"), a = r?.parentNode;
 	r?.remove(), a && !a.children.length && a.remove();
 	let o = {
@@ -18204,7 +18213,7 @@ function Mo(e, t, n = {}) {
 	});
 	let l = i.findIndex((e) => e?.length), u = /* @__PURE__ */ new Map();
 	for (let t of e.querySelectorAll("note[id]")) {
-		let e = jo(t.getAttribute("id")), n = e && i[e.page];
+		let e = Mo(t.getAttribute("id")), n = e && i[e.page];
 		if (!n?.length || t.querySelector(":scope > chord, :scope > grace")) continue;
 		let r = ([, t, , n]) => Math.max(t - e.y, e.y - n, 0), a = n.reduce((e, t, i) => r(t) < r(n[e]) ? i : e, 0), o = `${e.page}/${a}`;
 		u.set(o, [...u.get(o) ?? [], {
@@ -18285,7 +18294,7 @@ function Mo(e, t, n = {}) {
 						continue;
 					}
 					let g = u.get(`${r}/${h[1]}`) ?? [], _ = g.length ? g.reduce((e, n) => Math.abs(n.x - t.x) < Math.abs(e.x - t.x) ? n : e) : null, v = _?.el.parentNode, y = _?.el, b = "source-coordinate", x = t.tokens.some((e) => e.tempoEvidence?.staff === 0) && t.x <= n[0][0] + 16 * p(0);
-					!v && x && r === l && h[1] === 0 && e.querySelectorAll("score-partwise > part").length === 1 && (v = e.querySelector("score-partwise > part > measure"), y = v?.querySelector(":scope > note"), b = "opening-source-first-staff"), v ? ([...v.querySelectorAll(":scope > direction > direction-type > metronome")].some((e) => +e.querySelector("per-minute")?.textContent === t.bpm && e.querySelector("beat-unit")?.textContent === t.unit && !!e.querySelector("beat-unit-dot") === t.dotted) || (v.insertBefore(ro(e, t), y ?? null), o.tempo++, s.push({
+					!v && x && r === l && h[1] === 0 && e.querySelectorAll("score-partwise > part").length === 1 && (v = e.querySelector("score-partwise > part > measure"), y = v?.querySelector(":scope > note"), b = "opening-source-first-staff"), v ? (Ao(v, y, t) || (v.insertBefore(ro(e, t), y ?? null), o.tempo++, s.push({
 						kind: "tempo",
 						page: r,
 						staff: h[1],
@@ -18323,7 +18332,7 @@ function Mo(e, t, n = {}) {
 				t.forEach((t, n) => {
 					if (!v[n] || !_.length || Math.abs(t.h - r) > .12 * r) return;
 					let { anchor: i, offset: a } = d(_, t.x, p(f[1]));
-					i.el.parentNode.insertBefore(Ao(e, v[n], a), i.el), o.chords++;
+					i.el.parentNode.insertBefore(jo(e, v[n], a), i.el), o.chords++;
 				});
 			} else if (a[0] < 10 * p(a[1]) && y < .5 * t.length) {
 				let n = t.flatMap((e) => {
@@ -18361,8 +18370,8 @@ function Mo(e, t, n = {}) {
 	return p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove(), p.append($(e, "miscellaneous-field", JSON.stringify(s), { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var No = "v19-source-curves", Po = "v22-clarinet";
-function Fo() {
+var Po = "v19-source-curves", Fo = "v23-tempo-annotations";
+function Io() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
 		jspi: e,
@@ -18370,7 +18379,7 @@ function Fo() {
 		supported: e || !!t
 	};
 }
-async function Io(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
+async function Lo(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
 	let a = await La(e, (e) => n({
 		phase: "preview",
 		page: e
@@ -18399,7 +18408,7 @@ async function Io(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}
 		a.forEach((e) => URL.revokeObjectURL(e.url));
 	}
 }
-function Lo(e = {}) {
+function Ro(e = {}) {
 	let t = null;
 	return {
 		async convert(n, r = {}) {
@@ -18409,7 +18418,7 @@ function Lo(e = {}) {
 			let a = r.signal ?? e.signal, o = () => i.abort(a.reason);
 			a?.aborted && o(), a?.addEventListener("abort", o, { once: !0 });
 			try {
-				return await Ro(n, {
+				return await zo(n, {
 					...e,
 					...r,
 					signal: i.signal
@@ -18426,11 +18435,11 @@ function Lo(e = {}) {
 		}
 	};
 }
-async function Ro(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
+async function zo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
 	let o = new URL(".", "" + import.meta.url), s = Xa(Ka(/\/(?:src|assets)\/$/.test(o.pathname) ? new URL("..", o).href : o.href, {
 		signal: t,
 		onProgress: n
-	})), c = Fo(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
+	})), c = Io(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
 		if (t?.aborted) throw l();
 	};
 	if (u(), !c.supported || i && !c.sharedMemory) {
@@ -18524,7 +18533,7 @@ async function Ro(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 			text: "Reading printed text…"
 		});
 		let w = await b(po(o, await b(l), x, { readTempoNumber: s.readNumber }));
-		Mo(x, w.text.map(ko), w), u();
+		No(x, w.text.map(ko), w), u();
 		let T = JSON.parse(x.querySelector("miscellaneous-field[name=\"conversion-audit\"]")?.textContent ?? "{}");
 		return T.metadata = JSON.parse(x.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.textContent ?? "[]"), {
 			musicxml: new XMLSerializer().serializeToString(x),
@@ -18534,7 +18543,7 @@ async function Ro(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 				width: t,
 				height: n
 			})),
-			recognizerVersion: No,
+			recognizerVersion: Po,
 			bridge: y.bridge,
 			milliseconds: performance.now() - d
 		};
@@ -18542,4 +18551,4 @@ async function Ro(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		t?.aborted && await _?.catch(() => {}), t?.removeEventListener("abort", y), p?.terminate(), m?.terminate(), s.close(), f.forEach((e) => URL.revokeObjectURL(e));
 	}
 }
-export { No as RECOGNIZER_VERSION, Po as SDK_VERSION, Fo as capabilities, Ro as convertScore, Lo as createScoreConverter, Io as renderPreview };
+export { Po as RECOGNIZER_VERSION, Fo as SDK_VERSION, Io as capabilities, zo as convertScore, Ro as createScoreConverter, Lo as renderPreview };
