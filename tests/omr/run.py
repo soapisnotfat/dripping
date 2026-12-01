@@ -13,7 +13,11 @@ from xml.etree import ElementTree as ET
 from browser import REPO, launch, read_crops, recognize, serve_sdk
 from suite import FIXTURES, compare_baseline, compare_marks, compare_score, digest, load_manifest
 
-CORPORA = {'regression': FIXTURES, 'woodwind': FIXTURES.with_name('omr-woodwind')}
+CORPORA = {
+    'regression': FIXTURES,
+    'woodwind': FIXTURES.with_name('omr-woodwind'),
+    'publication': FIXTURES.with_name('omr-publication'),
+}
 
 
 def save(path, data):
@@ -56,6 +60,16 @@ def check_pr_base(ref, baseline, fixtures=FIXTURES):
 
     commit = git('rev-parse', '--verify', '--end-of-options', f'{ref}^{{commit}}').decode().strip()
     prefix = fixtures.relative_to(REPO).as_posix()
+    if baseline is None:
+        manifest = f'{prefix}/manifest.json'
+        if not git('ls-tree', commit, '--', manifest):
+            raise ValueError('The freeze revision must contain the publication holdout')
+        if git('show', f'{commit}:{manifest}') != (REPO / manifest).read_bytes():
+            raise ValueError('The publication holdout manifest is frozen')
+        evaluator = 'tests/omr/suite.py'
+        if git('show', f'{commit}:{evaluator}') != (REPO / evaluator).read_bytes():
+            raise ValueError('The publication holdout evaluator is frozen')
+        return
     if not git('ls-tree', commit, '--', f'{prefix}/baseline.json'):
         return  # First version of the suite in this repository.
     previous_manifest = git('show', f'{commit}:{prefix}/manifest.json')
@@ -67,12 +81,30 @@ def check_pr_base(ref, baseline, fixtures=FIXTURES):
 
 
 def record_case(report, output, case, observed, discrepancies, baseline):
-    gate = compare_baseline(discrepancies, baseline['discrepancies'])
-    row = {**case, **observed, 'gate': gate, 'status': 'regression' if gate['new'] else 'pass'}
+    row = {**case, **observed, 'status': 'evaluated'}
+    if baseline is not None:
+        gate = compare_baseline(discrepancies, baseline['discrepancies'])
+        row.update(gate=gate, status='regression' if gate['new'] else 'pass')
     report['cases'][case['id']] = row
     save(output / 'report.json', report)
-    print(f'{case["id"]}: {row["status"]}, {len(gate["new"])} new and '
-          f'{len(gate["resolved"])} resolved discrepancies', flush=True)
+    if baseline is None:
+        print(f'{case["id"]}: evaluated, {sum(item["count"] for item in discrepancies)} discrepancies', flush=True)
+    else:
+        print(f'{case["id"]}: {row["status"]}, {len(gate["new"])} new and '
+              f'{len(gate["resolved"])} resolved discrepancies', flush=True)
+
+
+def check_holdout_separation(holdout, development):
+    def inventory(cases):
+        return (
+            {case['family'] for case in cases},
+            {case[key]['sha256'] for case in cases for key in ('source', 'truth') if key in case},
+        )
+
+    families, files = inventory(holdout)
+    known_families, known_files = inventory(development)
+    if families & known_families or files & known_files:
+        raise ValueError('Publication holdout shares a source family or file with a regression cohort')
 
 
 def failed_case(report, output, case, error):
@@ -85,6 +117,7 @@ def failed_case(report, output, case, error):
 def run(cases, report, baseline, output, sdk_root, pin, executable, shared, fixtures):
     from playwright.sync_api import sync_playwright
 
+    known = baseline['cases'] if baseline is not None else {}
     with serve_sdk(sdk_root) as origin, sync_playwright() as playwright:
         chromium = launch(playwright, executable)
         report['browser'] = chromium.version
@@ -109,7 +142,7 @@ def run(cases, report, baseline, output, sdk_root, pin, executable, shared, fixt
                         try:
                             discrepancies = compare_marks(case['marks'], observed)
                             record_case(report, output, case, dict(observedMarks=observed, discrepancies=discrepancies),
-                                        discrepancies, baseline['cases'][case['id']])
+                                        discrepancies, known.get(case['id']))
                         except Exception as error:
                             failed_case(report, output, case, error)
 
@@ -126,7 +159,7 @@ def run(cases, report, baseline, output, sdk_root, pin, executable, shared, fixt
                     comparisons = {name: compare_score(truth, ET.fromstring(xml)) for name, xml in stages.items()}
                     discrepancies = comparisons['final']['discrepancies']
                     data = dict(browserRun=receipt, comparisons=comparisons)
-                    record_case(report, output, case, data, discrepancies, baseline['cases'][identifier])
+                    record_case(report, output, case, data, discrepancies, known.get(identifier))
                 except Exception as error:
                     failed_case(report, output, case, error)
         finally:
@@ -144,7 +177,14 @@ def main():
     fixtures = CORPORA[args.corpus]
     cases, manifest_hash = load_manifest(fixtures)
     baseline_path = fixtures / 'baseline.json'
-    baseline = load_baseline(baseline_path, cases, manifest_hash)
+    is_holdout = args.corpus == 'publication'
+    if is_holdout:
+        if not args.base_ref:
+            parser.error('--corpus publication requires --base-ref with the holdout freeze revision')
+        development = [case for corpus in ('regression', 'woodwind')
+                       for case in load_manifest(CORPORA[corpus])[0].values()]
+        check_holdout_separation(cases.values(), development)
+    baseline = None if is_holdout else load_baseline(baseline_path, cases, manifest_hash)
     if args.base_ref:
         check_pr_base(args.base_ref, baseline, fixtures)
     pin_path = REPO / 'vendor' / 'sheetscan' / 'pin.json'
@@ -160,12 +200,17 @@ def main():
         root.mkdir(parents=True, exist_ok=True)
         output = Path(tempfile.mkdtemp(prefix='run-', dir=root))
     print(f'OMR report: {output / "report.json"}', flush=True)
-    report = dict(version=1, corpus=args.corpus, manifestSha256=manifest_hash, baselineSha256=digest(baseline_path.read_bytes()),
+    report = dict(version=1, corpus=args.corpus, manifestSha256=manifest_hash,
+                  baselineSha256=None if is_holdout else digest(baseline_path.read_bytes()),
                   pinSha256=digest(pin_path.read_bytes()), sdkVersion=pin['version'],
                   sourceCommit=pin['sourceCommit'], models={model['name']: model['sha256'] for model in pin['models']},
                   runtimeLockSha256=pin['files']['runtime-lock.json'], bridge='shared memory' if args.shared else 'jspi',
                   python=platform.python_version(), platform=platform.platform(), playwright=version('playwright'),
                   status='running', cases={})
+    if is_holdout:
+        report['freezeCommit'] = subprocess.check_output(
+            ['git', 'rev-parse', '--verify', '--end-of-options', f'{args.base_ref}^{{commit}}'], cwd=REPO,
+        ).decode().strip()
     save(output / 'report.json', report)
     try:
         run(cases, report, baseline, output, sdk_root, pin, args.chromium, args.shared, fixtures)
@@ -174,8 +219,9 @@ def main():
         report['status'] = 'failed'
         save(output / 'report.json', report)
         raise
-    passed = set(report['cases']) == set(cases) and all(row['status'] == 'pass' for row in report['cases'].values())
-    report['status'] = 'pass' if passed else 'failed'
+    expected_status = 'evaluated' if is_holdout else 'pass'
+    passed = set(report['cases']) == set(cases) and all(row['status'] == expected_status for row in report['cases'].values())
+    report['status'] = ('complete' if is_holdout else 'pass') if passed else 'failed'
     pdfs = [case for case in cases.values() if case['kind'] == 'pdf']
     scored = [row['comparisons']['final']['core'] for row in report['cases'].values() if 'comparisons' in row]
     report['totals'] = {
