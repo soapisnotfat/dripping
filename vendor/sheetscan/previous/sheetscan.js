@@ -17522,43 +17522,43 @@ function ro(e, { bpm: t, unit: n, dotted: r = !1, words: i }) {
 	});
 	return s != null && (o.appendChild(a("direction-type")).appendChild(a("metronome")).append(a("beat-unit", n), ...r ? [a("beat-unit-dot")] : [], a("per-minute", t)), o.appendChild(a("sound")).setAttribute("tempo", String(Number(s.toFixed(8))))), o;
 }
-function io(e, t, n, r) {
-	let [i, a, o, s] = r.map(Math.round), c = o - i, l = s - a, u = new Uint8Array(c * l), d = new Uint8Array(c * l), f = [];
-	for (let n = 0; n < l; n++) for (let r = 0; r < c; r++) {
-		let o = ((a + n) * t + i + r) * 4;
-		u[n * c + r] = +(e[o + 3] > 128 && e[o] + e[o + 1] + e[o + 2] < 480);
+function io(e, t, n, r, i = 160) {
+	let [a, o, s, c] = r.map(Math.round), l = s - a, u = c - o, d = new Uint8Array(l * u), f = new Uint8Array(l * u), p = [];
+	for (let n = 0; n < u; n++) for (let r = 0; r < l; r++) {
+		let s = ((o + n) * t + a + r) * 4;
+		d[n * l + r] = +(e[s + 3] > 128 && e[s] + e[s + 1] + e[s + 2] < 3 * i);
 	}
-	for (let e = 0; e < u.length; e++) {
-		if (!u[e] || d[e]) continue;
-		let t = [e], n = [], r = c, o = l, s = 0, p = 0;
-		for (d[e] = 1; t.length;) {
-			let e = t.pop(), i = e % c, a = Math.floor(e / c);
-			n.push(e), r = Math.min(r, i), o = Math.min(o, a), s = Math.max(s, i), p = Math.max(p, a);
+	for (let e = 0; e < d.length; e++) {
+		if (!d[e] || f[e]) continue;
+		let t = [e], n = [], r = l, i = u, s = 0, c = 0;
+		for (f[e] = 1; t.length;) {
+			let e = t.pop(), a = e % l, o = Math.floor(e / l);
+			n.push(e), r = Math.min(r, a), i = Math.min(i, o), s = Math.max(s, a), c = Math.max(c, o);
 			for (let [e, n] of [
 				[-1, 0],
 				[1, 0],
 				[0, -1],
 				[0, 1]
 			]) {
-				let r = i + e, o = a + n, s = o * c + r;
-				r >= 0 && r < c && o >= 0 && o < l && u[s] && !d[s] && (d[s] = 1, t.push(s));
+				let r = a + e, i = o + n, s = i * l + r;
+				r >= 0 && r < l && i >= 0 && i < u && d[s] && !f[s] && (f[s] = 1, t.push(s));
 			}
 		}
-		f.push({
-			x: i + r,
-			y: a + o,
+		p.push({
+			x: a + r,
+			y: o + i,
 			w: s - r + 1,
-			h: p - o + 1,
+			h: c - i + 1,
 			area: n.length
 		});
 	}
 	return {
-		ink: u,
-		components: f,
-		left: i,
-		top: a,
-		w: c,
-		h: l
+		ink: d,
+		components: p,
+		left: a,
+		top: o,
+		w: l,
+		h: u
 	};
 }
 function ao(e, t) {
@@ -17586,38 +17586,43 @@ function ao(e, t) {
 	}
 	return l;
 }
-function oo(e, t, n) {
-	let { x: r, y: i, w: a, h: o } = e;
-	if (a < .25 * n || a > 2.3 * n || o < 1.3 * n || o > 3.7 * n) return null;
-	let s = (e, n) => t.ink[(Math.round(n) - t.top) * t.w + Math.round(e) - t.left] ?? 0, c = -1, l = 0;
-	for (let e = r; e < r + a; e++) {
+function oo(e, t, n, { rotated: r = !1, clearStem: i = !1 } = {}) {
+	let { x: a, y: o, w: s, h: c } = e;
+	if (s < .25 * n || s > 2.3 * n || c < 1.3 * n || c > 3.7 * n) return null;
+	let l = (e, n) => (r && (e = 2 * a + s - 1 - e, n = 2 * o + c - 1 - n), t.ink[(Math.round(n) - t.top) * t.w + Math.round(e) - t.left] ?? 0), u = -1, d = 0;
+	for (let e = a; e < a + s; e++) {
 		let t = 0, n = 0;
-		for (let r = i; r < i + o; r++) t = s(e, r) ? t + 1 : 0, n = Math.max(n, t);
-		n >= l && (l = n, c = e);
+		for (let r = o; r < o + c; r++) t = l(e, r) ? t + 1 : 0, n = Math.max(n, t);
+		n >= d && (d = n, u = e);
 	}
-	if (l < .65 * o || c < r + .4 * a) return null;
-	let u = i + Math.round(.6 * o), d = i + o, f = Math.min(r + a, c + Math.max(1, Math.round(.12 * n))), p = 0;
-	for (let e = u; e < d; e++) for (let t = r; t < f; t++) p += s(t, e);
-	let m = p / ((f - r) * (d - u)), h = ao(s, [
-		r - 1,
-		u - 1,
-		f + 1,
-		d + 1
-	]), g = h.some((e) => e >= Math.max(2, .025 * n * n)), _ = 0;
-	for (let e = i; e < i + .55 * o; e++) for (let t = Math.round(c + .18 * n); t < r + a; t++) _ += s(t, e);
-	let v = _ > Math.max(3, .04 * n * n);
-	return !v && a / o > .6 || g && v || !g && m < .3 ? null : {
-		unit: g ? "half" : v ? "eighth" : "quarter",
-		headDensity: m,
-		holeAreas: h,
-		flagInk: _,
+	if (d < .65 * c || u < a + .4 * s) return null;
+	if (i) {
+		let e = o + Math.floor(.45 * c), t = u - Math.max(1, Math.round(.12 * n)), r = 0;
+		for (let n = o; n < e; n++) for (let e = a; e < t; e++) r += l(e, n);
+		if (r > .2 * (e - o) * (t - a)) return null;
+	}
+	let f = o + Math.round(.6 * c), p = o + c, m = Math.min(a + s, u + Math.max(1, Math.round(.12 * n))), h = 0;
+	for (let e = f; e < p; e++) for (let t = a; t < m; t++) h += l(t, e);
+	let g = h / ((m - a) * (p - f)), _ = ao(l, [
+		a - 1,
+		f - 1,
+		m + 1,
+		p + 1
+	]), v = _.some((e) => e >= Math.max(2, .025 * n * n)), y = 0;
+	for (let e = o; e < o + .55 * c; e++) for (let t = Math.round(u + .18 * n); t < a + s; t++) y += l(t, e);
+	let b = y > Math.max(3, .04 * n * n);
+	return !b && s / c > .6 || v && b || !v && g < .3 ? null : {
+		unit: v ? "half" : b ? "eighth" : "quarter",
+		headDensity: g,
+		holeAreas: _,
+		flagInk: y,
 		glyphBox: [
-			r,
-			i,
-			r + a,
-			i + o
+			a,
+			o,
+			a + s,
+			o + c
 		],
-		stemX: c
+		stemX: u
 	};
 }
 var so = /* @__PURE__ */ new WeakMap();
@@ -17633,40 +17638,66 @@ async function co(e) {
 		};
 	})()), so.get(e);
 }
-async function lo(e) {
-	let { data: t, width: n, height: r } = await co(e), i = [];
-	for (let e = 0; e < r; e++) {
-		let r = 0, a = 0, o = 0, s = 0, c = 0;
-		for (let i = 0; i < n; i++) {
-			let l = (e * n + i) * 4;
-			t[l] + t[l + 1] + t[l + 2] < 480 ? (r || (a = i), r++, r > o && (o = r, s = a, c = i + 1)) : r = 0;
+var lo = 210, uo = 245;
+function fo(e, t, n, r, i, a) {
+	if (n.some((e) => e.bottom - e.top + 1 > Math.max(2, .4 * a))) return !1;
+	let o = (n) => {
+		let a = 0;
+		for (let o = r; o < i; o++) {
+			let r = (n * t + o) * 4;
+			a += e[r] + e[r + 1] + e[r + 2];
 		}
-		if (o < Math.max(80, .22 * n)) continue;
-		let l = i.at(-1);
-		l && e - l.bottom <= 2 ? (l.bottom = e, l.left = Math.min(l.left, s), l.right = Math.max(l.right, c)) : i.push({
+		return a / (3 * (i - r));
+	}, s = n.map((e) => o(Math.floor((e.top + e.bottom) / 2)));
+	return s.some((e) => e >= lo) && n.slice(1).every((e, t) => o(Math.floor((n[t].bottom + e.top) / 2)) - Math.max(s[t], s[t + 1]) >= 10);
+}
+async function po(e, t = 160, { requireFaintLines: n = !1 } = {}) {
+	let { data: r, width: i, height: a } = await co(e), o = [], s = Math.max(80, .22 * i);
+	for (let e = 0; e < a; e++) {
+		let n = 0, a = 0, c = 0, l = 0, u = 0;
+		for (let o = 0; o < i; o++) {
+			let s = (e * i + o) * 4;
+			r[s] + r[s + 1] + r[s + 2] < 3 * t ? (n || (a = o), n++, n > c && (c = n, l = a, u = o + 1)) : n = 0;
+		}
+		if (c < s) continue;
+		let d = o.at(-1);
+		d && e - d.bottom <= 2 ? (d.bottom = e, d.left = Math.min(d.left, l), d.right = Math.max(d.right, u)) : o.push({
 			top: e,
 			bottom: e,
-			left: s,
-			right: c
+			left: l,
+			right: u
 		});
 	}
-	let a = [];
-	for (let e = 0; e + 4 < i.length;) {
-		let t = i.slice(e, e + 5), n = t.map((e) => (e.top + e.bottom) / 2), r = n.slice(1).map((e, t) => e - n[t]), o = (n[4] - n[0]) / 4;
-		o >= 3 && o <= 45 && r.every((e) => Math.abs(e - o) < .22 * o) ? (a.push([
-			Math.max(...t.map((e) => e.left)),
-			Math.round(n[0]),
-			Math.min(...t.map((e) => e.right)),
-			Math.round(n[4]),
-			a.length
+	let c = [];
+	for (let e = 0; e + 4 < o.length;) {
+		let t = o.slice(e, e + 5), a = t.map((e) => (e.top + e.bottom) / 2), l = a.slice(1).map((e, t) => e - a[t]), u = (a[4] - a[0]) / 4, d = Math.max(...t.map((e) => e.left)), f = Math.min(...t.map((e) => e.right));
+		u >= 3 && u <= 45 && l.every((e) => Math.abs(e - u) < .22 * u) && (!n || f - d >= s && fo(r, i, t, d, f, u)) ? (c.push([
+			d,
+			Math.round(a[0]),
+			f,
+			Math.round(a[4]),
+			c.length
 		]), e += 5) : e++;
 	}
-	return a;
+	return c;
 }
-function uo(e, t) {
+function mo(e, t) {
 	return e.filter(([e, n, r, i]) => r > e && !t.some(([t, a, o, s]) => Math.min(r, o) - Math.max(e, t) >= Math.min(r - e, o - t) / 2 && Math.abs(n + i - a - s) <= i - n));
 }
-async function fo(e, t) {
+function ho(e, [t, n, r, i]) {
+	let a = (i - n) / 4, o = [
+		t,
+		Math.max(0, n - 3 * a),
+		r,
+		Math.min(e.height, i + 3 * a)
+	], s = io(e.data, e.width, e.height, o, 455 / 2), c = 0;
+	for (let e of s.components) if ((oo(e, s, a, { clearStem: !0 }) || oo(e, s, a, {
+		rotated: !0,
+		clearStem: !0
+	})) && ++c === 2) return !0;
+	return !1;
+}
+async function go(e, t) {
 	let n = await co(e), r = [];
 	for (let e = 0; e < t.length; e++) {
 		let [i, a, o, s] = t[e], c = (s - a) / 4;
@@ -17725,13 +17756,13 @@ async function fo(e, t) {
 	}
 	return r;
 }
-async function po(e, t, n, { readTempoNumber: r = $a } = {}) {
+async function _o(e, t, n, { readTempoNumber: r = $a } = {}) {
 	let i = JSON.parse(n.querySelector("miscellaneous-field[name=\"staff-layout\"]")?.textContent ?? "[]"), a = e.map((e, n) => (t?.[n] ?? e.text ?? []).map((e) => ({
 		...e,
 		requiresUnitGlyph: !0
 	}))), o = [];
 	for (let t = 0; t < e.length; t++) {
-		let n = await lo(e[t]);
+		let n = await po(e[t], i[t]?.length ? lo : 160);
 		if (!i[t]?.length) i[t] = n, o.push({
 			page: t,
 			kind: "staff-evidence",
@@ -17739,13 +17770,17 @@ async function po(e, t, n, { readTempoNumber: r = $a } = {}) {
 			count: n.length
 		});
 		else {
-			let e = uo(n, i[t]);
-			e.length && o.push({
+			let r = mo(n, i[t]);
+			if (!r.length) {
+				let n = await po(e[t], uo, { requireFaintLines: !0 }), a = await co(e[t]);
+				r = mo(n, i[t]).filter((e) => ho(a, e));
+			}
+			r.length && o.push({
 				page: t,
 				kind: "staff-coverage",
 				status: "partial",
 				source: "horizontal-five-line-image",
-				unmatched: e
+				unmatched: r
 			});
 		}
 		if (!i[t]?.length) {
@@ -17757,7 +17792,7 @@ async function po(e, t, n, { readTempoNumber: r = $a } = {}) {
 			});
 			continue;
 		}
-		let s = await fo(e[t], i[t]);
+		let s = await go(e[t], i[t]);
 		o.push({
 			page: t,
 			kind: "tempo-image-scan",
@@ -17816,7 +17851,7 @@ async function po(e, t, n, { readTempoNumber: r = $a } = {}) {
 		sourceAudit: o
 	};
 }
-var mo = [
+var vo = [
 	{
 		id: "soprano",
 		name: "Soprano Saxophone",
@@ -17846,8 +17881,8 @@ var mo = [
 	source: RegExp("\\b" + e.id + "\\s+saxophone\\b", "i"),
 	header: RegExp("\\bfor\\s+(?:the\\s+)?" + e.id + "\\s+saxophone\\b", "i"),
 	namePattern: RegExp("^" + e.id + "\\s+sax(?:ophone)?$", "i")
-})), ho = /\b(?:flute|piccolo|oboe|clarinet|bassoon|piano|organ|orchestra|band|horn|trumpet|violin|cello)\b/i;
-function go(e, t, n) {
+})), yo = /\b(?:flute|piccolo|oboe|clarinet|bassoon|piano|organ|orchestra|band|horn|trumpet|violin|cello)\b/i;
+function bo(e, t, n) {
 	let r = [...e.querySelectorAll("score-partwise > part")], i = [...e.querySelectorAll("part-list > score-part")];
 	if (e.querySelector("score-partwise > defaults > concert-score")) return {
 		status: "preserved",
@@ -17869,8 +17904,8 @@ function go(e, t, n) {
 		}
 		for (let e of a) {
 			e.sort((e, t) => e.x - t.x);
-			let n = e.map((e) => e.str).join(" "), r = mo.filter((e) => e.header.test(n));
-			r.length && (/\band\b|\bwith\b|[&/]|\b(?:duet|trio|quartet|ensemble)\b/i.test(n) || ho.test(n) || mo.filter((e) => e.source.test(n)).length > 1) && (s = !0), /\bfor\s+(?:the\s+)?/i.test(n) && ho.test(n) && (c = !0);
+			let n = e.map((e) => e.str).join(" "), r = vo.filter((e) => e.header.test(n));
+			r.length && (/\band\b|\bwith\b|[&/]|\b(?:duet|trio|quartet|ensemble)\b/i.test(n) || yo.test(n) || vo.filter((e) => e.source.test(n)).length > 1) && (s = !0), /\bfor\s+(?:the\s+)?/i.test(n) && yo.test(n) && (c = !0);
 			for (let n of r) o.push({
 				page: t,
 				kind: "for-" + n.id + "-header",
@@ -17878,7 +17913,7 @@ function go(e, t, n) {
 				tokens: e
 			});
 		}
-		for (let n of mo) {
+		for (let n of vo) {
 			let i = e.find((e) => RegExp("^" + n.id + "\\s+saxophone$", "i").test(e.str.trim()) && e.x + e.w < r[0] + .5 * (r[3] - r[1]) && Math.abs(e.y - (r[1] + r[3]) / 2) < r[3] - r[1]);
 			i && o.push({
 				page: t,
@@ -17901,7 +17936,7 @@ function go(e, t, n) {
 		reason: "conflicting-source-instruments",
 		evidence: o
 	};
-	let l = mo.find((e) => e.id === o[0].instrument);
+	let l = vo.find((e) => e.id === o[0].instrument);
 	if (r.length !== 1 || i.length !== 1) return {
 		status: "unknown",
 		reason: "no-unique-part",
@@ -17967,7 +18002,7 @@ function go(e, t, n) {
 	};
 }
 // src/annotate.js
-var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯♭+°ø△()\-,])*)(?:\/([A-G])([#b♯♭]?))?$/, vo = {
+var xo = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯♭+°ø△()\-,])*)(?:\/([A-G])([#b♯♭]?))?$/, So = {
 	"": "major",
 	m: "minor",
 	min: "minor",
@@ -17993,12 +18028,12 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	m7b5: "half-diminished",
 	ø: "half-diminished",
 	5: "power"
-}, yo = {
+}, Co = {
 	"#": 1,
 	"♯": 1,
 	b: -1,
 	"♭": -1
-}, bo = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, xo = {
+}, wo = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, To = {
 	"": "#",
 	"": "b",
 	"": "q",
@@ -18032,7 +18067,7 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	"𝅘𝅥𝅯": "n16",
 	"𝅘𝅥𝅰": "n32",
 	"𝅘𝅥𝅱": "n64"
-}, So = {
+}, Eo = {
 	q: "quarter",
 	h: "half",
 	e: "eighth",
@@ -18040,8 +18075,8 @@ var _o = /^([A-G])([#b♯♭]?)((?:maj|min|dim|aug|sus|add|omit|no|m|M|\d|[#b♯
 	n16: "16th",
 	n32: "32nd",
 	n64: "64th"
-}, Co = /(?:\b(q|h|e|w|n16|n32|n64)\s*(\.?))?\s*=\s*(?:c(?:irc)?a\.?\s*)?(\d{2,3})(?!\d)/, wo = /* @__PURE__ */ RegExp("\\b(grave|largo|larghetto|lento|adagio|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo)\\b", "i");
-function To(e) {
+}, Do = /(?:\b(q|h|e|w|n16|n32|n64)\s*(\.?))?\s*=\s*(?:c(?:irc)?a\.?\s*)?(\d{2,3})(?!\d)/, Oo = /* @__PURE__ */ RegExp("\\b(grave|largo|larghetto|lento|adagio|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo)\\b", "i");
+function ko(e) {
 	let t = "", n = e.map((e) => {
 		t && (t += " ");
 		let n = t.length;
@@ -18051,21 +18086,21 @@ function To(e) {
 			end: t.length
 		};
 	}), r = [];
-	for (let i of t.matchAll(new RegExp(Co.source, "g"))) {
+	for (let i of t.matchAll(new RegExp(Do.source, "g"))) {
 		if (+i[3] <= 0) continue;
-		let t = n.filter((e) => e.end > i.index && e.start < i.index + i[0].length), a = t.map((e) => e.token), o = t[0], s = i[1] ? i.index + i[0].indexOf(i[1]) : -1, c = t.some((e) => (e.token.unitProofs ?? []).some((t) => e.start + t.at === s && t.unit === So[i[1]])), l = o.token.x + o.token.w * Math.max(0, i.index - o.start) / o.token.str.length, u = e.filter((e) => wo.test(e.str) && e.x <= l && l - e.x - e.w < 3 * e.h).at(-1);
+		let t = n.filter((e) => e.end > i.index && e.start < i.index + i[0].length), a = t.map((e) => e.token), o = t[0], s = i[1] ? i.index + i[0].indexOf(i[1]) : -1, c = t.some((e) => (e.token.unitProofs ?? []).some((t) => e.start + t.at === s && t.unit === Eo[i[1]])), l = o.token.x + o.token.w * Math.max(0, i.index - o.start) / o.token.str.length, u = e.filter((e) => Oo.test(e.str) && e.x <= l && l - e.x - e.w < 3 * e.h).at(-1);
 		r.push({
 			tokens: [.../* @__PURE__ */ new Set([...a, ...u ? [u] : []])],
 			x: l,
 			bpm: +i[3],
-			unit: So[i[1]] ?? null,
+			unit: Eo[i[1]] ?? null,
 			dotted: !!i[2],
 			unitEvidence: i[1] ? c ? "source-glyph" : "explicit-unit-text" : "unknown",
 			words: u?.str.replace(/\(?\s*\S?\.?\s*=.*$/, "").trim()
 		});
 	}
 	if (!r.length) {
-		let t = e.find((e) => wo.test(e.str));
+		let t = e.find((e) => Oo.test(e.str));
 		t && r.push({
 			tokens: [t],
 			x: t.x,
@@ -18077,9 +18112,9 @@ function To(e) {
 	}
 	return r;
 }
-function Eo(e) {
+function Ao(e) {
 	e = e.map((e) => {
-		let t = e.str.replace(bo, "");
+		let t = e.str.replace(wo, "");
 		return t === e.str ? e : {
 			...e,
 			str: t
@@ -18087,13 +18122,13 @@ function Eo(e) {
 	}).filter((e) => e.str);
 	let t = /* @__PURE__ */ new Set(), n = [];
 	for (let r of e) {
-		let i = xo[r.str.trim()];
-		if (!So[i]) continue;
+		let i = To[r.str.trim()];
+		if (!Eo[i]) continue;
 		let a = e.filter((e) => e !== r && e.x >= r.x + r.w - .15 * r.h && Math.abs(e.y - r.y) < .35 * Math.max(e.h, r.h)).sort((e, t) => e.x - t.x), o = r.x + r.w, s = !1, c = [r], l;
 		for (let e of a) {
 			if (e.x - o > .55 * r.h) break;
 			let t = e.str.trim();
-			if (!s && (xo[t] === "." || t === ".")) s = !0, c.push(e), o = e.x + e.w;
+			if (!s && (To[t] === "." || t === ".")) s = !0, c.push(e), o = e.x + e.w;
 			else {
 				/^=\s*(?:c(?:irc)?a\.?\s*)?(?:\d{2,3})?$/.test(t) && (l = e, c.push(e));
 				break;
@@ -18116,13 +18151,13 @@ function Eo(e) {
 	let r = [...e.filter((e) => !t.has(e)), ...n].map((e) => {
 		let t = "", n = e.sourceBeat || e.tempoEvidence ? [{
 			at: 0,
-			unit: e.tempoEvidence?.unit ?? So[e.str.match(/^(q|h|e|w|n16|n32|n64)/)?.[0]]
+			unit: e.tempoEvidence?.unit ?? Eo[e.str.match(/^(q|h|e|w|n16|n32|n64)/)?.[0]]
 		}] : [];
 		for (let r of e.str) {
-			let e = xo[r] ?? (/[\uE000-\uF8FF]/u.test(r) ? "" : r);
-			So[xo[r]] && n.push({
+			let e = To[r] ?? (/[\uE000-\uF8FF]/u.test(r) ? "" : r);
+			Eo[To[r]] && n.push({
 				at: t.length,
-				unit: So[xo[r]]
+				unit: Eo[To[r]]
 			}), t += e;
 		}
 		return {
@@ -18156,7 +18191,7 @@ function Eo(e) {
 		let t = e.str.replace(/\s+/g, "");
 		return {
 			...e,
-			str: _o.test(t) ? t : e.str.replace(/\s+/g, " ").trim(),
+			str: xo.test(t) ? t : e.str.replace(/\s+/g, " ").trim(),
 			unitProofs: e.unitProofs.map((t) => ({
 				...t,
 				at: e.str.slice(0, t.at).replace(/\s+/g, " ").trimStart().length
@@ -18170,15 +18205,15 @@ function $(e, t, n, r = {}) {
 	for (let [e, t] of Object.entries(r)) i.setAttribute(e, t);
 	return i;
 }
-function Do(e, [, t, n, r, i, a], o) {
+function jo(e, [, t, n, r, i, a], o) {
 	let s = $(e, "harmony"), c = s.appendChild($(e, "root"));
-	if (c.append($(e, "root-step", t)), n && c.append($(e, "root-alter", yo[n])), s.append($(e, "kind", vo[r] ?? "other", { text: r })), i) {
+	if (c.append($(e, "root-step", t)), n && c.append($(e, "root-alter", Co[n])), s.append($(e, "kind", So[r] ?? "other", { text: r })), i) {
 		let t = s.appendChild($(e, "bass"));
-		t.append($(e, "bass-step", i)), a && t.append($(e, "bass-alter", yo[a]));
+		t.append($(e, "bass-step", i)), a && t.append($(e, "bass-alter", Co[a]));
 	}
 	return o && s.append($(e, "offset", o)), s;
 }
-var Oo = (e) => {
+var Mo = (e) => {
 	let t = /-p(\d+)-(\d+)-(\d+)$/.exec(e ?? "");
 	return t && {
 		page: +t[1],
@@ -18186,7 +18221,7 @@ var Oo = (e) => {
 		y: +t[3]
 	};
 };
-function ko(e, t, n = {}) {
+function No(e, t, n = {}) {
 	let r = e.querySelector("miscellaneous-field[name=\"staff-layout\"]"), i = n.layout ?? JSON.parse(r?.textContent ?? "[]"), a = r?.parentNode;
 	r?.remove(), a && !a.children.length && a.remove();
 	let o = {
@@ -18194,14 +18229,14 @@ function ko(e, t, n = {}) {
 		lyrics: 0,
 		chords: 0,
 		tempo: 0
-	}, s = [...n.sourceAudit ?? []], c = go(e, t, i);
+	}, s = [...n.sourceAudit ?? []], c = bo(e, t, i);
 	o.instrument = c, s.push({
 		kind: "instrument",
 		...c
 	});
 	let l = i.findIndex((e) => e?.length), u = /* @__PURE__ */ new Map();
 	for (let t of e.querySelectorAll("note[id]")) {
-		let e = Oo(t.getAttribute("id")), n = e && i[e.page];
+		let e = Mo(t.getAttribute("id")), n = e && i[e.page];
 		if (!n?.length || t.querySelector(":scope > chord, :scope > grace")) continue;
 		let r = ([, t, , n]) => Math.max(t - e.y, e.y - n, 0), a = n.reduce((e, t, i) => r(t) < r(n[e]) ? i : e, 0), o = `${e.page}/${a}`;
 		u.set(o, [...u.get(o) ?? [], {
@@ -18246,7 +18281,7 @@ function ko(e, t, n = {}) {
 		let g = /* @__PURE__ */ new Map();
 		for (let t of h) {
 			t.sort((e, t) => e.x - t.x);
-			let i = c(t[0]), a = n.map((e, t) => [i - e[3], t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], f = n.map((e, t) => [e[1] - i, t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], p = (e) => (n[e][3] - n[e][1]) / 4, m = f && (!a || f[0] < a[0]), h = To(t);
+			let i = c(t[0]), a = n.map((e, t) => [i - e[3], t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], f = n.map((e, t) => [e[1] - i, t]).filter(([e]) => e > 0).sort((e, t) => e[0] - t[0])[0], p = (e) => (n[e][3] - n[e][1]) / 4, m = f && (!a || f[0] < a[0]), h = ko(t);
 			if (h.length) {
 				let i = /* @__PURE__ */ new Set();
 				for (let t of h) {
@@ -18313,14 +18348,14 @@ function ko(e, t, n = {}) {
 				}
 				if (t.splice(0, t.length, ...t.filter((e) => !i.has(e))), !t.length) continue;
 			}
-			let _ = u.get(`${r}/${f?.[1]}`) ?? [], v = t.map((e) => _o.exec(e.str)), y = v.filter(Boolean).length;
+			let _ = u.get(`${r}/${f?.[1]}`) ?? [], v = t.map((e) => xo.exec(e.str)), y = v.filter(Boolean).length;
 			if (m) {
 				if (f[0] > 8 * p(f[1]) || y < Math.min(2, t.length)) continue;
 				let n = t.filter((e, t) => v[t]).map((e) => e.h).sort((e, t) => e - t), r = n[n.length >> 1];
 				t.forEach((t, n) => {
 					if (!v[n] || !_.length || Math.abs(t.h - r) > .12 * r) return;
 					let { anchor: i, offset: a } = d(_, t.x, p(f[1]));
-					i.el.parentNode.insertBefore(Do(e, v[n], a), i.el), o.chords++;
+					i.el.parentNode.insertBefore(jo(e, v[n], a), i.el), o.chords++;
 				});
 			} else if (a[0] < 10 * p(a[1]) && y < .5 * t.length) {
 				let n = t.flatMap((e) => {
@@ -18356,12 +18391,12 @@ function ko(e, t, n = {}) {
 	f || (f = $(e, "identification"), e.documentElement.insertBefore(f, e.querySelector("score-partwise > defaults, score-partwise > credit, score-partwise > part-list, score-partwise > part")));
 	let p = f.querySelector(":scope > miscellaneous");
 	p ||= f.appendChild($(e, "miscellaneous")), p.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.remove();
-	let m = JSON.stringify(s).replace(bo, (e) => `\\u${e.charCodeAt(0).toString(16).padStart(4, "0")}`);
+	let m = JSON.stringify(s).replace(wo, (e) => `\\u${e.charCodeAt(0).toString(16).padStart(4, "0")}`);
 	return p.append($(e, "miscellaneous-field", m, { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var Ao = "v30-tuplet-fragments", jo = "v30-tuplet-fragments";
-function Mo() {
+var Po = "v30-tuplet-fragments", Fo = "v33-faint-staff-warning";
+function Io() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
 		jspi: e,
@@ -18369,7 +18404,7 @@ function Mo() {
 		supported: e || !!t
 	};
 }
-async function No(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
+async function Lo(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}, maxWidth: i = 1400 } = {}) {
 	let a = await La(e, (e) => n({
 		phase: "preview",
 		page: e
@@ -18398,7 +18433,7 @@ async function No(e, { signal: t, onProgress: n = () => {}, onPage: r = () => {}
 		a.forEach((e) => URL.revokeObjectURL(e.url));
 	}
 }
-function Po(e = {}) {
+function Ro(e = {}) {
 	let t = null;
 	return {
 		async convert(n, r = {}) {
@@ -18408,7 +18443,7 @@ function Po(e = {}) {
 			let a = r.signal ?? e.signal, o = () => i.abort(a.reason);
 			a?.aborted && o(), a?.addEventListener("abort", o, { once: !0 });
 			try {
-				return await Fo(n, {
+				return await zo(n, {
 					...e,
 					...r,
 					signal: i.signal
@@ -18425,11 +18460,11 @@ function Po(e = {}) {
 		}
 	};
 }
-async function Fo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
+async function zo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = !0, forceSharedMemory: i = !1, modelBase: a } = {}) {
 	let o = new URL(".", "" + import.meta.url), s = Xa(Ka(/\/(?:src|assets)\/$/.test(o.pathname) ? new URL("..", o).href : o.href, {
 		signal: t,
 		onProgress: n
-	})), c = Mo(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
+	})), c = Io(), l = () => t?.reason?.name === "AbortError" ? t.reason : new DOMException("Score conversion cancelled", "AbortError"), u = () => {
 		if (t?.aborted) throw l();
 	};
 	if (u(), !c.supported || i && !c.sharedMemory) {
@@ -18522,8 +18557,8 @@ async function Fo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 			phase: "text",
 			text: "Reading printed text…"
 		});
-		let w = await b(po(o, await b(l), x, { readTempoNumber: s.readNumber }));
-		ko(x, w.text.map(Eo), w), u();
+		let w = await b(_o(o, await b(l), x, { readTempoNumber: s.readNumber }));
+		No(x, w.text.map(Ao), w), u();
 		let T = JSON.parse(x.querySelector("miscellaneous-field[name=\"conversion-audit\"]")?.textContent ?? "{}");
 		return T.metadata = JSON.parse(x.querySelector("miscellaneous-field[name=\"metadata-audit\"]")?.textContent ?? "[]"), {
 			musicxml: new XMLSerializer().serializeToString(x),
@@ -18533,7 +18568,7 @@ async function Fo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 				width: t,
 				height: n
 			})),
-			recognizerVersion: Ao,
+			recognizerVersion: Po,
 			bridge: y.bridge,
 			milliseconds: performance.now() - d
 		};
@@ -18541,4 +18576,4 @@ async function Fo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		t?.aborted && await _?.catch(() => {}), t?.removeEventListener("abort", y), p?.terminate(), m?.terminate(), s.close(), f.forEach((e) => URL.revokeObjectURL(e));
 	}
 }
-export { Ao as RECOGNIZER_VERSION, jo as SDK_VERSION, Mo as capabilities, Fo as convertScore, Po as createScoreConverter, No as renderPreview };
+export { Po as RECOGNIZER_VERSION, Fo as SDK_VERSION, Io as capabilities, zo as convertScore, Ro as createScoreConverter, Lo as renderPreview };

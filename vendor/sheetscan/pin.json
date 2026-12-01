@@ -1,15 +1,15 @@
 {
-  "version": "v33-faint-staff-warning",
+  "version": "v34-tempo-dedup",
   "recognizerVersion": "v30-tuplet-fragments",
-  "sourceCommit": "7016640f642546a554a71bb7060deeb9d8c2a988",
-  "source": "https://github.com/soapisnotfat/sheetscan/tree/7016640f642546a554a71bb7060deeb9d8c2a988",
+  "sourceCommit": "a41add953f6623e6ccd88775fdc470f47c7705b9",
+  "source": "https://github.com/soapisnotfat/sheetscan/tree/a41add953f6623e6ccd88775fdc470f47c7705b9",
   "license": "AGPL-3.0",
   "modelBase": "../v13-woodwind-pdf/",
   "files": {
     "Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
     "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
     "Leipzig-LICENSE.txt": "77b3d0cfb6fa5f4784d64b9ddabffc1f8c9544b0389c4a13088e7b94defe1763",
-    "SOURCE.txt": "3cf33b646a133b7b9a4330a9d7cc8cd3eb81741190293eff737a78c8b841c695",
+    "SOURCE.txt": "320c9b37e6553c5c164f50a94c7a86af756afb33f23d2c0b4ef72c23ec546268",
     "assets/omr.worker-67tIlQGa.js": "f52a29e1ba9be7293e8a71211610968c2a6626e4833dad7750b86c4daf429226",
     "assets/ort.worker-NabkGbRB.js": "12c459c669fb963710753cc3ac28791136f5469ab657f5cf01dbf310ba0b2b0e",
     "homr.zip": "349b6b37ef35cea68cdeee820ca5b084cf50870073190675cfc2d6e1f384b709",
@@ -28,7 +28,7 @@
     "licenses/tuplet-fonts/manifest.json": "4d57191638e3aa440f3392bca825bd78c9ac1601a235d29f1c116bff949c6dc3",
     "runtime-lock.json": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
     "runtime-notices.txt": "d8083d42e1371153826a1ca0623020fce497ce56c204e8b78c0d0ca03aaa91e6",
-    "sheetscan.js": "e7022bf1378bde380d0c7e3c7330a213777118d2d6b63e56a93c635c2664b26d"
+    "sheetscan.js": "fd4a1e0731004f91d56068d5e38bf7215a8531afbc53af6fe2792a5778ac0f56"
   },
   "models": [
     {
@@ -51,17 +51,17 @@
     }
   ],
   "previous": {
-    "version": "v30-tuplet-fragments",
+    "version": "v33-faint-staff-warning",
     "recognizerVersion": "v30-tuplet-fragments",
-    "sourceCommit": "bf6ff70f3810d6b9d726c7acd7fbeafc0f0a2c36",
-    "source": "https://github.com/soapisnotfat/sheetscan/tree/bf6ff70f3810d6b9d726c7acd7fbeafc0f0a2c36",
+    "sourceCommit": "7016640f642546a554a71bb7060deeb9d8c2a988",
+    "source": "https://github.com/soapisnotfat/sheetscan/tree/7016640f642546a554a71bb7060deeb9d8c2a988",
     "license": "AGPL-3.0",
     "modelBase": "../v13-woodwind-pdf/",
     "files": {
       "Bravura-LICENSE.txt": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
       "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
       "Leipzig-LICENSE.txt": "77b3d0cfb6fa5f4784d64b9ddabffc1f8c9544b0389c4a13088e7b94defe1763",
-      "SOURCE.txt": "e7742e40c360ff96786e23f22f163af25ca9167ff8dc9c61181b8e1f55d35a62",
+      "SOURCE.txt": "3cf33b646a133b7b9a4330a9d7cc8cd3eb81741190293eff737a78c8b841c695",
       "assets/omr.worker-67tIlQGa.js": "f52a29e1ba9be7293e8a71211610968c2a6626e4833dad7750b86c4daf429226",
       "assets/ort.worker-NabkGbRB.js": "12c459c669fb963710753cc3ac28791136f5469ab657f5cf01dbf310ba0b2b0e",
       "homr.zip": "349b6b37ef35cea68cdeee820ca5b084cf50870073190675cfc2d6e1f384b709",
@@ -80,7 +80,7 @@
       "licenses/tuplet-fonts/manifest.json": "4d57191638e3aa440f3392bca825bd78c9ac1601a235d29f1c116bff949c6dc3",
       "runtime-lock.json": "7b2d0ab5642c3117653ee4f2c606ce879aa315fc446d2b8de5d572fa884a9064",
       "runtime-notices.txt": "d8083d42e1371153826a1ca0623020fce497ce56c204e8b78c0d0ca03aaa91e6",
-      "sheetscan.js": "5bc3da7bebb120d2b553c5912b4b1ee2e417c201c4bac87fb3bacd8b65f0dd49"
+      "sheetscan.js": "e7022bf1378bde380d0c7e3c7330a213777118d2d6b63e56a93c635c2664b26d"
     },
     "models": [
       {
