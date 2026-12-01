@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Locale, Project } from '../lib/types';
-import { pdfFiles, unrecognizedPdfPages } from '../lib/pdf-project';
+import { pdfFiles, pdfRecognitionGaps } from '../lib/pdf-project';
 import type { ConversionProgress, PreviewPage } from '../lib/pdf-import';
 
 export function PdfRecognitionNotice({
@@ -12,24 +12,41 @@ export function PdfRecognitionNotice({
   auditAssetId: string;
   locale: Locale;
 }) {
-  const [pages, setPages] = useState<number[]>([]);
+  const [{ skipped, partial }, setGaps] = useState<{ skipped: number[]; partial: number[] }>({
+    skipped: [],
+    partial: [],
+  });
   useEffect(() => {
     let active = true;
-    void unrecognizedPdfPages(projectId, auditAssetId)
-      .then((unread) => {
-        if (active) setPages(unread);
+    void pdfRecognitionGaps(projectId, auditAssetId)
+      .then((gaps) => {
+        if (active) setGaps(gaps);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, [projectId, auditAssetId]);
-  if (!pages.length) return null;
+  if (!skipped.length && !partial.length) return null;
   return (
     <div className="score-notes" role="status">
-      {locale === 'zh'
-        ? `未能在原 PDF 的第 ${pages.join('、')} 页识别出乐谱。请查看原 PDF 确认这些页。`
-        : `No music was recognized on PDF ${pages.length === 1 ? 'page' : 'pages'} ${pages.join(', ')}. Check these pages in the original PDF.`}
+      {!!skipped.length && (
+        <div>
+          {locale === 'zh'
+            ? `未能在原 PDF 的第 ${skipped.join('、')} 页识别出乐谱。`
+            : `No music was recognized on PDF ${skipped.length === 1 ? 'page' : 'pages'} ${skipped.join(', ')}.`}
+        </div>
+      )}
+      {!!partial.length && (
+        <div>
+          {locale === 'zh'
+            ? `PDF 第 ${partial.join('、')} 页的部分谱表可能未识别。`
+            : `Some staves may be missing from the recognized score on PDF ${partial.length === 1 ? 'page' : 'pages'} ${partial.join(', ')}.`}
+        </div>
+      )}
+      <div>
+        {locale === 'zh' ? '请查看原 PDF 确认这些页。' : 'Check these pages in the original PDF.'}
+      </div>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   importProject,
 } from '../src/lib/storage';
 import type { Asset } from '../src/lib/types';
-import { unrecognizedPdfPages } from '../src/lib/pdf-project';
+import { pdfRecognitionGaps } from '../src/lib/pdf-project';
 vi.stubGlobal('crypto', webcrypto);
 vi.stubGlobal('Blob', Blob);
 const fixture = () => {
@@ -60,11 +60,16 @@ describe('browser score conversion persistence', () => {
         await assets[index].blob.arrayBuffer(),
       );
     expect((await getProject(p.id))!.scoreConversion).toEqual(p.scoreConversion);
-    expect(await unrecognizedPdfPages(restored.id, c.auditAssetId)).toEqual([]);
+    expect(await pdfRecognitionGaps(restored.id, c.auditAssetId)).toEqual({
+      skipped: [],
+      partial: [],
+    });
   });
-  it('reports pages skipped by the Worker after a project is restored', async () => {
+  it('reports skipped and partial PDF pages after a project is restored', async () => {
     const { p, assets } = fixture();
-    const skipped = { kind: 'staff-evidence', source: 'horizontal-five-line-image' };
+    const source = 'horizontal-five-line-image';
+    const skipped = { kind: 'staff-evidence', source };
+    const partial = { kind: 'staff-coverage', status: 'partial', source };
     assets[2].blob = new Blob([
       JSON.stringify({
         pages: [{}, {}, {}],
@@ -73,7 +78,10 @@ describe('browser score conversion persistence', () => {
             { ...skipped, page: 2, count: 0 },
             { ...skipped, page: 0, count: 2 },
             { kind: 'tempo-image-scan', page: 1, regionCount: 0 },
+            { ...partial, page: 1, unmatched: [[10, 30, 100, 60, 1]] },
             { ...skipped, page: 2, count: 0 },
+            { ...partial, page: 2 },
+            { ...partial, page: -1 },
             { ...skipped, page: 3, count: 0 },
           ],
         },
@@ -81,9 +89,10 @@ describe('browser score conversion persistence', () => {
     ]) as unknown as globalThis.Blob;
     await saveProject(p, assets);
     const restored = await importProject(await exportProject(p));
-    expect(await unrecognizedPdfPages(restored.id, restored.scoreConversion!.auditAssetId)).toEqual(
-      [1, 3],
-    );
+    expect(await pdfRecognitionGaps(restored.id, restored.scoreConversion!.auditAssetId)).toEqual({
+      skipped: [1, 3],
+      partial: [2],
+    });
   });
   it('rejects a backup whose conversion references omit source data', async () => {
     const { p, assets } = fixture();

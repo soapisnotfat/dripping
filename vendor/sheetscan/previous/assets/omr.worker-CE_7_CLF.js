@@ -110,6 +110,7 @@ import re
 import sys
 import types
 import xml.etree.ElementTree as ET
+from bisect import bisect_left, bisect_right
 from fractions import Fraction
 
 import cv2
@@ -119,7 +120,7 @@ from printed_tuplets import read_tuplet_marks, tuplet_candidates, apply_tuplet
 from accidental_glyphs import read_accidentals
 from beam_evidence import read_beam_groups
 from source_beams import apply_source_beams
-from source_curves import read_grace_slur
+from source_curves import read_grace_slur, read_ordinary_curve
 from staff_coverage import choose_staff_region
 import source_rhythm
 
@@ -857,49 +858,97 @@ def _staff_boxes(rows, to_input):
     return boxes
 
 
-def _generate_xml_with_source_curves(voices, image, boxes, stable_heads):
-    """Keep a decoded grace slur when the source supports its outer endpoints."""
+def _generate_xml_with_source_curves(voices, image, boxes, stable_heads, raw_heads):
+    """Use source curves to resolve ties between adjacent single-note events."""
     head_lookup = {}
     for x, y in stable_heads:
         head_lookup.setdefault((round(x), round(y)), []).append((x, y))
+    source_heads = sorted(tuple(head['center']) for head in raw_heads)
     original_tie_event = music_xml_generator.tie_event
-    changes = []
+    grace_slurs, ordinary_curves = [], []
 
-    def anchored_point(note):
+    def point(note):
         match = re.search(r'-p(\\d+)-(\\d+)-(\\d+)$', note.get('id', ''))
         if match:
             page, x, y = map(int, match.groups())
-            points = head_lookup.get((x, y), [])
-            if page == _page and len(points) == 1:
-                return points[0]
+            if page == _page:
+                return x, y
         return None
 
-    def grace_slur(start, stop):
-        if start.find('grace') is None or stop.find('grace') is not None:
+    def anchor(hint, unit, decoded_slur):
+        matched = head_lookup.get(hint, [])
+        if len(matched) == 1:
+            return matched[0]
+        if matched:
             return None
+        x, y = hint
+        # When the decoder already linked both notes, its attention can sit on
+        # the stems. The segmented heads and the outer curve must still agree.
+        horizontal, vertical = (.70, .88) if decoded_slur else (.40, .32)
+        first = bisect_left(source_heads, x - horizontal * unit, key=lambda head: head[0])
+        last = bisect_right(source_heads, x + horizontal * unit, key=lambda head: head[0])
+        nearby = [head for head in source_heads[first:last] if abs(head[1] - y) <= vertical * unit]
+        return nearby[0] if len(nearby) == 1 else None
+
+    def curve_between(start, stop, reader, ordinary=False, decoded_slur=False):
         pitch = music_xml_generator.get_note_pitch(start)
-        if (pitch is None or pitch != music_xml_generator.get_note_pitch(stop)
-                or not music_xml_generator.get_slur(start, 'start')
-                or not music_xml_generator.get_slur(stop, 'stop')):
+        if pitch is None or pitch != music_xml_generator.get_note_pitch(stop):
             return None
-        a, b = anchored_point(start), anchored_point(stop)
+        a, b = point(start), point(stop)
         if a is None or b is None:
             return None
-        units = []
+        if not ordinary:
+            start_heads, stop_heads = head_lookup.get(a, []), head_lookup.get(b, [])
+            if len(start_heads) != 1 or len(stop_heads) != 1:
+                return None
+            a, b = start_heads[0], stop_heads[0]
+        staffs = []
         for left, top, right, bottom, _ in boxes:
             unit = (bottom - top) / 4
             if (left <= a[0] < b[0] <= right
                     and top - 2 * unit <= min(a[1], b[1]) <= max(a[1], b[1]) <= bottom + 2 * unit):
-                units.append(unit)
-        return read_grace_slur(image, a, b, units[0]) if len(units) == 1 else None
+                staffs.append(unit)
+        if len(staffs) != 1:
+            return None
+        unit = staffs[0]
+        start_head, stop_head = (anchor(a, unit, decoded_slur), anchor(b, unit, decoded_slur)) if ordinary else (a, b)
+        if start_head is None or stop_head is None:
+            return None
+        evidence = reader(image, start_head, stop_head, unit)
+        if evidence is not None and ordinary:
+            evidence['heads'] = [[round(v, 2) for v in head] for head in (start_head, stop_head)]
+        return evidence
+
+    def add_tie(start, stop):
+        for note, kind in ((start, 'start'), (stop, 'stop')):
+            notation = note.find('notations')
+            if notation is None:
+                notation = ET.SubElement(note, 'notations')
+            music_xml_generator.add_tie(note, kind, notation)
 
     def tie_event(before, after):
         if len(before) == len(after) == 1:
             start, stop = before[0], after[0]
-            evidence = grace_slur(start, stop)
-            if evidence is not None:
-                changes.append(dict(start=start.get('id'), stop=stop.get('id'), **evidence))
-                return
+            begins = music_xml_generator.get_slur(start, 'start')
+            ends = music_xml_generator.get_slur(stop, 'stop')
+            starts_grace = start.find('grace') is not None
+            if stop.find('grace') is None:
+                if starts_grace and begins and ends:
+                    evidence = curve_between(start, stop, read_grace_slur)
+                    if evidence is not None:
+                        grace_slurs.append(dict(start=start.get('id'), stop=stop.get('id'), **evidence))
+                        return
+                if (not starts_grace and bool(begins) == bool(ends)
+                        and start.get('print-object') != 'no' and stop.get('print-object') != 'no'):
+                    evidence = curve_between(start, stop, read_ordinary_curve, ordinary=True, decoded_slur=bool(begins))
+                    if evidence and evidence['curve'] == 'slur' and begins and ends:
+                        ordinary_curves.append(dict(start=start.get('id'), stop=stop.get('id'), **evidence))
+                        return
+                    if (evidence and evidence['curve'] == 'tie' and not begins and not ends
+                            and start.find("tie[@type='start']") is None and stop.find("tie[@type='stop']") is None):
+                        add_tie(start, stop)
+                        ordinary_curves.append(dict(start=start.get('id'), stop=stop.get('id'), **evidence))
+                        return
         original_tie_event(before, after)
 
     music_xml_generator.tie_event = tie_event
@@ -907,7 +956,7 @@ def _generate_xml_with_source_curves(voices, image, boxes, stable_heads):
         xml = music_xml_generator.generate_xml(XmlGeneratorArguments(False, None, None), voices, "")
     finally:
         music_xml_generator.tie_event = original_tie_event
-    return xml, changes
+    return xml, grace_slurs, ordinary_curves
 
 
 def _read_page(path):
@@ -950,14 +999,15 @@ def _read_page(path):
                     note[key] = [round(float(v), 2) for v in to_input(note[key])]
     boxes = _staff_boxes(rows, to_input)
     stable = [note['head'] for record in _coordinate_audit for note in record['notes']]
-    xml, grace_slurs = _generate_xml_with_source_curves(voices, original, boxes, stable)
-    layout_changes = _remove_repeat_layout_placeholders(xml)
     gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
     if source_context is None:
         beam_boxes, _, _, beam_grids, beam_heads = source_rhythm.source_geometry(rows, _raw_heads, to_input)
         beam_groups = read_beam_groups(gray, beam_grids, beam_heads)
     else:
         beam_boxes, beam_groups = source_context['boxes'], source_context['beams']
+        beam_heads = source_context['rawHeads']
+    xml, grace_slurs, ordinary_curves = _generate_xml_with_source_curves(voices, original, boxes, stable, beam_heads)
+    layout_changes = _remove_repeat_layout_placeholders(xml)
     beam_changes = apply_source_beams(xml, _page, beam_groups, beam_boxes, gray < 160)
     note_points = []
     for note in xml.findall('.//note'):
@@ -1023,6 +1073,7 @@ def _read_page(path):
                           'layoutChanges': layout_changes,
                           'coordinateChanges': _coordinate_audit,
                           'graceSlurChanges': grace_slurs,
+                          'ordinaryCurveChanges': ordinary_curves,
                           'staffCoverageChanges': _coverage_audit,
                           'sourceRhythmChanges': source_context['changes'] if source_context else [],
                           'sourceRhythmDiagnostics': source_context['diagnostics'] if source_context else [],
@@ -1265,6 +1316,7 @@ def scan(paths, progress=lambda done, total: None, number_reader=None, printed_t
     numeric_audit['sourceRhythmDiagnostics'] = [{'page': source['page'], **change} for source in _page_sources for change in source.get('sourceRhythmDiagnostics', [])]
     numeric_audit['coordinateChanges'] = [{'page': source['page'], **change} for source in _page_sources for change in source.get('coordinateChanges', [])]
     numeric_audit['graceSlurChanges'] = [{'page': source['page'], **change} for source in _page_sources for change in source['graceSlurChanges']]
+    numeric_audit['ordinaryCurveChanges'] = [{'page': source['page'], **change} for source in _page_sources for change in source['ordinaryCurveChanges']]
     numeric_audit['sourceBeamChanges'] = [{'page': source['page'], **change} for source in _page_sources for change in source['sourceBeamChanges']]
     numeric_audit['staffCoverageChanges'] = [{'page': source['page'], **change} for source in _page_sources for change in source.get('staffCoverageChanges', [])]
     numeric_audit['repeatLocationChanges'] = _repair_forward_repeat_locations(merged)
@@ -2053,9 +2105,22 @@ def constrain(symbols, context):
                     'sourceOnsetOrderChecked': bool(counterpart),
                     'maxAttentionDistanceUnits': proposal['maxAttentionDistanceUnits'], 'edits': changed})
     return [replacements.get(id(symbol), symbol) for symbol in symbols]
-`,N=`"""Locate a printed grace slur using independently attached noteheads."""
+`,N=`"""Locate printed curves using independently attached noteheads."""
 import cv2
 import numpy as np
+
+
+def _curve_ink(image, left, top, right, bottom, unit):
+    if left < 0 or top < 0 or right > image.shape[1] or bottom > image.shape[0]:
+        return None
+    pad = round(3 * unit)
+    wide = image[top:bottom, max(left - pad, 0):right + pad]
+    ink = (cv2.cvtColor(wide, cv2.COLOR_BGR2GRAY) if wide.ndim == 3 else wide) < 160
+    staff_rows = ink.mean(axis=1) > .76
+    offset = min(pad, left)
+    crop = ink[:, offset:offset + right - left].copy()
+    crop[staff_rows] = False
+    return crop
 
 
 def read_grace_slur(image, start, stop, unit):
@@ -2076,15 +2141,9 @@ def read_grace_slur(image, start, stop, unit):
     right = round(x_stop + .58 * unit) + 1
     top = round(y - 2.65 * unit)
     bottom = round(y + 2.65 * unit) + 1
-    if left < 0 or top < 0 or right > image.shape[1] or bottom > image.shape[0]:
+    crop = _curve_ink(image, left, top, right, bottom, unit)
+    if crop is None:
         return None
-    pad = round(3 * unit)
-    wide = image[top:bottom, max(left - pad, 0):right + pad]
-    ink = (cv2.cvtColor(wide, cv2.COLOR_BGR2GRAY) if wide.ndim == 3 else wide) < 160
-    staff_rows = ink.mean(axis=1) > .76
-    offset = min(pad, left)
-    crop = ink[:, offset:offset + right - left].copy()
-    crop[staff_rows] = False
     rows = np.arange(top, bottom)
     kernel = np.ones((max(3, round(.21 * unit) | 1), 1), np.uint8)
     candidates = []
@@ -2114,6 +2173,69 @@ def read_grace_slur(image, start, stop, unit):
                     'box': [x_left, top + row, x_right + 1, top + row + height],
                     'side': 'above' if sign < 0 else 'below',
                 })
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def read_ordinary_curve(image, start, stop, unit):
+    """Distinguish an inner tie from a higher slur that reaches the note centres."""
+    x_start, y_start = start
+    x_stop, y_stop = stop
+    distance = x_stop - x_start
+    if (unit < 6 or not 2.55 * unit <= distance <= 9 * unit
+            or abs(y_stop - y_start) > .25 * unit):
+        return None
+
+    y = (y_start + y_stop) / 2
+    left, right = round(x_start - .9 * unit), round(x_stop + .9 * unit) + 1
+    top, bottom = round(y - 3.55 * unit), round(y + 3.55 * unit) + 1
+    crop = _curve_ink(image, left, top, right, bottom, unit)
+    if crop is None:
+        return None
+    rows = np.arange(top, bottom)
+    kernel = np.ones((max(3, round(.21 * unit) | 1), 1), np.uint8)
+    candidates = []
+    for sign in (-1, 1):
+        offsets = (rows - y) * sign
+        side = crop & (offsets[:, None] >= max(1, .08 * unit))
+        mask = cv2.morphologyEx(side.astype(np.uint8), cv2.MORPH_CLOSE, kernel)
+        _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+        for index, component in enumerate(stats[1:], 1):
+            x, row, width, height, _ = map(int, component)
+            x_left, x_right = left + x, left + x + width - 1
+            if width < max(.43 * distance, 1.25 * unit) or row == 0 or row + height == len(rows):
+                continue
+            left_inset, right_inset = (x_left - x_start) / unit, (x_stop - x_right) / unit
+            near, far = sorted((left_inset, right_inset))
+            inside = .48 <= near and far <= 1.62 and height <= 1.10 * unit
+            reaches_centres = (-.44 <= near and (far <= .76 or (near <= .30 and far <= 1.12))
+                               and width >= .74 * distance and height <= 2.5 * unit)
+            if not inside and not reaches_centres:
+                continue
+            ys, xs = np.nonzero((labels == index) & side)
+            span = (xs - x) / (width - 1)
+            regions = (span <= .20, (span > .20) & (span <= .40), (span > .40) & (span <= .60),
+                       (span > .60) & (span <= .80), span > .80)
+            if not all(region.any() for region in regions):
+                continue
+            start_height, left_arc, middle, right_arc, stop_height = [
+                float(np.median(offsets[ys[region]])) / unit for region in regions
+            ]
+            low_tip, high_tip = sorted((start_height, stop_height))
+            if middle - high_tip < .12 or left_arc < start_height + .03 or right_arc < stop_height + .03:
+                continue
+            if (inside and .18 <= low_tip and high_tip <= .76 and high_tip - low_tip <= .27
+                    and middle <= 1.25 and max(left_arc, right_arc) <= middle + .08):
+                curve = 'tie'
+            elif (reaches_centres and 1.09 <= low_tip and high_tip <= 2.85
+                    and high_tip - low_tip <= .75 and max(left_arc, right_arc) <= middle + .24):
+                curve = 'slur'
+            else:
+                continue
+            candidates.append({
+                'curve': curve,
+                'box': [x_left, top + row, x_right + 1, top + row + height],
+                'side': 'above' if sign < 0 else 'below',
+            })
     return candidates[0] if len(candidates) == 1 else None
 `,P=`"""Experimental source-only notehead/stem/beam geometry; no rhythm edits.
 
