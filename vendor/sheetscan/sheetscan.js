@@ -18360,7 +18360,7 @@ function ko(e, t, n = {}) {
 	return p.append($(e, "miscellaneous-field", m, { name: "metadata-audit" })), o.metadataAudit = s, o;
 }
 // src/converter.js
-var Ao = "v29-safe-postprocessing", jo = "v29-safe-postprocessing";
+var Ao = "v30-tuplet-fragments", jo = "v30-tuplet-fragments";
 function Mo() {
 	let e = typeof WebAssembly.Suspending == "function", t = globalThis.crossOriginIsolated && typeof SharedArrayBuffer == "function";
 	return {
@@ -18462,7 +18462,7 @@ async function Fo(e, { signal: t, onProgress: n = () => {}, printedTuplets: r = 
 		let l = Promise.all(o.map((e) => e.text.length ? e.text : s.ocr(e)));
 		l.catch(() => {}), p = new Worker(new URL(
 			/* @vite-ignore */
-			new URL("assets/omr.worker-DHLv7V_9.js", import.meta.url).href,
+			new URL("assets/omr.worker-67tIlQGa.js", import.meta.url).href,
 			"" + import.meta.url
 		), { type: "module" });
 		let g = (e, t = []) => new Promise((n, r) => {

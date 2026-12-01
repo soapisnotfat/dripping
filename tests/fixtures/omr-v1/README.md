@@ -1,6 +1,6 @@
 # OMR regression fixtures v1
 
-These are disclosed, authored tests. The manifest freezes the PDF, MusicXML and crop bytes. The musical answers come from the authored MusicXML and were fixed before conversion. The suite includes ten complete exercises and two crops.
+These are disclosed, authored tests. The manifest freezes the PDF, MusicXML and crop bytes. The musical answers come from the authored MusicXML and were fixed before conversion. The suite includes eleven complete PDFs and two crops.
 
 | Input | Reference checks |
 | --- | --- |
@@ -11,6 +11,7 @@ These are disclosed, authored tests. The manifest freezes the PDF, MusicXML and 
 | `tie-within-bar.pdf` | 17 timed events. A D tie in measure 1 and a G tie in measure 3 are separate from the untied repeated D in measure 2. This separately tests ties within a bar after the cross-bar control exposed a baseline omission. |
 | `ordinary-curves.pdf` | 48 timed notes. Five genuine ties merge their second notes into the first attack. Four same-pitch slurs keep both attacks, including a pair with opposing stems. Three plain repetitions exercise the case without a curve. |
 | `quintuplet-score.pdf` | 18 timed events. Measure 2 has five eighths in the time of four, each lasting 2/5 quarter notes, then a quarter rest. A genuine 3/8 begins in measure 3. The first and second measures supply ordinary and cross-beat explicit beam groups. |
+| `quintuplet-scan-rule.pdf` | The same flute score and MusicXML reference. A 1 pt horizontal rule across the 5 simulates a scan streak. The Worker must recover the five note durations and the following rest in measure 2. |
 | `beam-controls.pdf` | 28 timed events and two grace notes. The 26 explicit beam elements include mixed primary and secondary groups, hooks in both directions, a beam over an eighth rest, and two beamed grace notes. A separated run of five flagged eighth notes provides a negative control. |
 | `treble-octave.pdf` | 24 timed events across three systems. An octave treble clef raises the written pitches on the first two systems. The final system starts with a plain treble clef. |
 | `opening-repeats.pdf` | 16 timed events in four measures. Both pages begin with a forward repeat. The reference checks their position, the initial meter and the number of musical measures. |
@@ -19,6 +20,8 @@ These are disclosed, authored tests. The manifest freezes the PDF, MusicXML and 
 The grace exercise and its variants come from `grace-natural-bare-carry` in the pinned SheetScan generator. The other scores were authored for this test set. They were engraved with Verovio 6.4.1 (`6.4.1-fbe8f46`) on A4 pages with no headers or footers. `grace-slur`, `grace-tie` and `ordinary-curves` use Leipzig. `opening-repeats` uses Leland and an explicit page break. The other exercises use Bravura. Chromium 151.0.7922.34 printed each SVG at A4 size. The checked-in PDF bytes are the reproducible inputs. [Generator source](https://github.com/soapisnotfat/sheetscan/blob/33dd06488cc386b8ebfae929e5ea00e5a61efe74/bench/natural_binding_cases.py) [Font notices](../../../vendor/sheetscan/licenses/tuplet-fonts)
 
 The existing positive crop and its negative transformation come from SheetScan's source geometry regression. The crop is from an authored piano development page and exercises the glyph reader in the same area of interest. The clean flute quintuplet is an end-to-end control with its own reference. [Crop provenance and geometry](https://github.com/soapisnotfat/sheetscan/tree/33dd06488cc386b8ebfae929e5ea00e5a61efe74/bench/fixtures)
+
+The scan-rule variant belongs to the same source family as `quintuplet-score.pdf`. PyMuPDF adds the black line from (169, 58) to (223, 58) in page points. The variant is a disclosed development regression.
 
 The original score and crop content is CC0-1.0. Font software retains its license. See the [Bravura notice](../../../vendor/sheetscan/Bravura-LICENSE.txt), [Leipzig notice](../../../vendor/sheetscan/Leipzig-LICENSE.txt) and [embedded Liberation Serif notice](../pdf-metadata/Liberation-FONT-NOTICE.txt).
 

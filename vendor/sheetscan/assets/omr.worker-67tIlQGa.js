@@ -480,6 +480,9 @@ def _padding_rest(measure):
                                and not n.get('id') for n in notes) and all(n.tag in ('note', 'backup') for n in measure)
 
 
+_MULTIREST_MARKERS = 'attributes/measure-style/multiple-rest'
+
+
 def repair_rest_count(score, note_id, count):
     """Resize only a verified expanded multirest; never remove sounding measures."""
     if not 2 <= count <= 256:
@@ -489,9 +492,14 @@ def repair_rest_count(score, note_id, count):
         for index, measure in enumerate(measures):
             if not any(n.get('id') == note_id for n in measure.findall('note')):
                 continue
-            multiple = measure.find('attributes/measure-style/multiple-rest')
-            if multiple is None:
+            markers = measure.findall(_MULTIREST_MARKERS)
+            if len(markers) > 1:
+                # The most recent marker controls generated padding. Earlier
+                # markers may include adjacent written rests in their span.
+                return None
+            if not markers:
                 raise ValueError('Multirest source marker is missing')
+            multiple = markers[0]
             previous = int(multiple.text)
             padding = measures[index+1:index+previous]
             if len(padding) != previous-1 or not all(_padding_rest(m) for m in padding):
@@ -593,6 +601,8 @@ def repair_rest_counts_xml(text, changes_json):
         if source and source.get('count') == 1 and source.get('symbolicStyle'):
             _promote_symbolic_rest(score, source)
         fixed = repair_rest_count(score, change['sourceId'], int(change['count']))
+        if fixed is None:
+            continue
         delta = fixed['count']-fixed['previous']
         for entry in (audit.get('printedMeters', []) + audit.get('changes', []) + audit.get('conflicts', [])
                       + audit.get('repeatLocationChanges', []) + audit.get('printedRepeatChanges', [])
@@ -1034,8 +1044,9 @@ def _read_page(path):
     rests, rest_changes = [], []
     for record in _rest_records:
         measure = parents.get(record['attributes'])
-        notes = measure.findall('note') if measure is not None else []
-        note = next((n for n in notes if n.find('rest') is not None), None)
+        if measure is None or len(measure.findall(_MULTIREST_MARKERS)) != 1:
+            continue
+        note = next((n for n in measure.findall('note') if n.find('rest') is not None), None)
         if note is None:
             continue
         symbol = record['symbol']
@@ -2625,6 +2636,7 @@ similarities are shape scores, not probabilities of a correct transcription.
 """
 import base64
 import copy
+from collections import Counter
 from fractions import Fraction
 import json
 import math
@@ -2649,6 +2661,52 @@ def _templates():
         _BANK = [(item['number'], np.frombuffer(base64.b64decode(item['raster']), np.uint8)
                   .reshape(32, 24).astype(np.float32)/255) for item in bank]
     return _BANK
+
+
+def _line_split_pairs(stats, lines, unit):
+    """Pair small components on opposite edges of the same removed line."""
+    pairs = []
+    uses = Counter()
+    fragments = [
+        (i, x, y, w, h) for i, (x, y, w, h, area) in enumerate(stats[1:], 1)
+        if .08*unit**2 <= area and w <= 1.9*unit and h <= 1.25*unit
+    ]
+    by_top = {}
+    for item in fragments:
+        by_top.setdefault(item[2], []).append(item)
+    for first, x, y, w, h in fragments:
+        end = y+h
+        for top in range(end+1, min(end+5, end+round(.35*unit)+1)):
+            for second, bx, by, bw, bh in by_top.get(top, []):
+                overlap = min(x+w, bx+bw)-max(x, bx)
+                if overlap < .35*min(w, bw) or by+bh-y > 1.9*unit:
+                    continue
+                left, right = min(x, bx), max(x+w, bx+bw)
+                if not lines[end:by, left:right].all():
+                    continue
+                pairs.append((first, second))
+                uses.update((first, second))
+    return pairs, [pair for pair in pairs if all(uses[label] == 1 for label in pair)]
+
+
+def _pair_bounds(stats, pair):
+    x, y, width, height, area = stats[pair[0]]
+    bx, by, bw, bh, ba = stats[pair[1]]
+    left = min(x, bx)
+    return left, y, max(x+width, bx+bw)-left, by+bh-y, area+ba
+
+
+def _split_two_missing_base(glyph, stats, pair):
+    _, y, _, height, _ = stats[pair[0]]
+    _, bottom_top, width, bottom_height, _ = stats[pair[1]]
+    # If the missing band is taller than a shallow bottom fragment, a
+    # curved 3 can resemble a 2. Require a surviving horizontal foot.
+    cut_height = bottom_top-y-height
+    if cut_height <= bottom_height or width < 2*bottom_height:
+        return False
+    base = glyph[bottom_top-y:]
+    min_run = (2*width+2)//3
+    return not np.lib.stride_tricks.sliding_window_view(base, min_run, axis=1).all(axis=-1).any()
 
 
 def read_tuplet_marks(image, boxes):
@@ -2681,32 +2739,60 @@ def read_tuplet_marks(image, boxes):
                 eligible[(bounds[:, 2] > 2.3*unit) | (bounds[:, 3] > 1.9*unit)] = 0
                 ink = cv2.morphologyEx(eligible[components], cv2.MORPH_CLOSE, np.ones((3, 1), np.uint8))
             _, labels, stats, _ = cv2.connectedComponentsWithStats(ink)
-            for label, (x, y, width, height, area) in enumerate(stats[1:], 1):
+            groups = [(label,) for label in range(1, len(stats))]
+            paired_bounds = {}
+            if region == 'staff':
+                pairs, unique_pairs = _line_split_pairs(stats, lines, unit)
+                paired_bounds = {pair: _pair_bounds(stats, pair) for pair in pairs}
+                groups.extend(unique_pairs)
+            matched = set()
+            for group in groups:
+                x, y, width, height, area = stats[group[0]]
+                if len(group) == 2:
+                    if matched.intersection(group):
+                        continue
+                    x, y, width, height, area = paired_bounds[group]
                 if not (.75*unit <= height <= 1.9*unit and .3 <= width/height <= 1.2
                         and .15 <= area/(width*height) <= .8):
                     continue
                 # A figure inside a multi-digit tempo/label is not a tuplet.
                 # Check raw neighbouring ink too: 1 and 0 are intentionally
                 # outside the classifier's accepted tuplet vocabulary.
-                neighbours = [other for other in stats[1:] if (other != stats[label]).any()
-                              and .65*height <= other[3] <= 1.5*height
-                              and .2 <= other[2]/other[3] <= 1.3
-                              and min(y+height, other[1]+other[3])-max(y, other[1]) >= .5*height
-                              and -.1*unit <= max(x, other[0])-min(x+width, other[0]+other[2]) <= .5*unit]
-                if neighbours:
+                neighbours = [other for label, other in enumerate(stats[1:], 1) if label not in group]
+                if len(group) == 2:
+                    # An ambiguous neighbouring split digit can still be part of a label.
+                    neighbours.extend(other for pair, other in paired_bounds.items() if group != pair)
+                if any(.65*height <= other[3] <= 1.5*height
+                       and .2 <= other[2]/other[3] <= 1.3
+                       and min(y+height, other[1]+other[3])-max(y, other[1]) >= .5*height
+                       and -.1*unit <= max(x, other[0])-min(x+width, other[0]+other[2]) <= .5*unit
+                       for other in neighbours):
                     continue
                 # Isolate this connected glyph so nearby beams cannot improve its score.
-                glyph = (labels[y:y+height, x:x+width] == label).astype(np.float32)
-                glyph = cv2.resize(glyph, (24, 32), interpolation=cv2.INTER_AREA)
-                reading = classify_glyph(glyph)
+                crop = labels[y:y+height, x:x+width]
+                if len(group) == 2:
+                    # Classify only the original component pixels. The removed line
+                    # and pixels introduced by the closing pass stay out of the glyph.
+                    glyph = (np.isin(crop, group)*fragments[y:y+height, x:x+width]).astype(np.float32)
+                else:
+                    glyph = (crop == group[0]).astype(np.float32)
+                reading = classify_glyph(cv2.resize(glyph, (24, 32), interpolation=cv2.INTER_AREA))
                 number = reading['number']
                 if number is None:
                     continue
+                if number == 2 and len(group) == 2 and _split_two_missing_base(glyph, stats, group):
+                    continue
+                matched.update(group)
                 mark = {'staff': staff, 'number': number, 'x': float(round(x0+x+width/2, 2)),
                                'y': round(y0+y+height/2, 2),
                                'box': [x0+int(x), y0+int(y), x0+int(x+width), y0+int(y+height)],
                                'classifier': 'TupletGlyphCNN', 'rawLogit': round(reading['score'], 4),
                                'logitMargin': round(reading['margin'], 4)}
+                if len(group) == 2:
+                    mark['fragments'] = [
+                        [x0+int(px), y0+int(py), x0+int(px+pw), y0+int(py+ph)]
+                        for px, py, pw, ph, _ in stats[list(group)]
+                    ]
                 duplicate = next((old for old in result if old['staff'] == staff and old['number'] == number
                                   and abs(old['x']-mark['x']) < .3*unit and abs(old['y']-mark['y']) < .3*unit), None)
                 if duplicate is None:
