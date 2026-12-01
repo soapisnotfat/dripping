@@ -64,13 +64,22 @@ describe('browser score conversion persistence', () => {
       skipped: [],
       partial: [],
       regions: new Map(),
+      tuplets: [],
     });
   });
-  it('reports skipped and partial PDF pages after a project is restored', async () => {
+  it('reports source regions and applied tuplets after a project is restored', async () => {
     const { p, assets } = fixture();
     const source = 'horizontal-five-line-image';
     const skipped = { kind: 'staff-evidence', source };
     const partial = { kind: 'staff-coverage', status: 'partial', source };
+    const tuplet = {
+      kind: 'printed-tuplet',
+      page: 1,
+      number: '2a',
+      actual: 5,
+      normal: 4,
+      evidence: { box: [120, 140, 140, 180] },
+    };
     assets[2].blob = new Blob([
       JSON.stringify({
         pages: [{}, { width: 200, height: 400 }, { width: 200, height: 400 }],
@@ -94,6 +103,13 @@ describe('browser score conversion persistence', () => {
             { ...partial, page: -1 },
             { ...skipped, page: 3, count: 0 },
           ],
+          tupletCandidates: [{ ...tuplet, number: 'unapplied' }],
+          tupletsApplied: [
+            tuplet,
+            { ...tuplet, page: 2 },
+            { ...tuplet, page: 3 },
+            { ...tuplet, evidence: { box: [12, 30, 800, 90] } },
+          ],
         },
       }),
     ]) as unknown as globalThis.Blob;
@@ -103,6 +119,15 @@ describe('browser score conversion persistence', () => {
       skipped: [1, 3],
       partial: [2],
       regions: new Map([[2, [{ left: 0.05, top: 0.075, width: 0.45, height: 0.075 }]]]),
+      tuplets: [
+        {
+          page: 2,
+          measure: '2a',
+          actual: 5,
+          normal: 4,
+          region: { left: 0.6, top: 0.35, width: 0.1, height: 0.1 },
+        },
+      ],
     });
   });
   it('rejects a backup whose conversion references omit source data', async () => {

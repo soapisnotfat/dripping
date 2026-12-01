@@ -18,7 +18,7 @@ Prepared files are generated in ignored `public/vendor/sheetscan/`; verified dow
 
 Conversion produces MusicXML in memory. After the normal parser accepts it, only the new score and audit assets attach to the latest revision of that same project/source. Rename, mix and newly added audio are preserved. Switching projects pauses the old job; reloads and pending/failed backups offer explicit Retry without discarding the original PDF. Both pending and complete backups remap source references. Export offers current MusicXML and original PDFs independently. Download percentages describe a resource with a known byte total; page-entry counts and unknown phases do not claim overall completion.
 
-In the recognition notice, select a page number to open that page of the original PDF.
+In the recognition notice, select a page number to open that page of the original PDF. When recognition records the printed digit for an automatic tuplet adjustment, select its measure to view the outlined digit in the PDF.
 
 ## Browser bootstrap
 

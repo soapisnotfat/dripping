@@ -43,6 +43,7 @@ import { Timeline, type Waveform } from './components/Timeline';
 import { Modal, ImportDialog, AlignmentDialog, ExportDialog } from './components/dialogs';
 import { PitchCorrectionDialog } from './components/dialogs/PitchCorrectionDialog';
 import { pdfFiles, attachPdfScore, pdfFailure } from './lib/pdf-project';
+import type { PdfSourceRegion } from './lib/pdf-project';
 import type { ConversionProgress } from './lib/pdf-import';
 import { InputMeter } from './components/InputMeter';
 import { SelectionEditor } from './components/SelectionEditor';
@@ -90,7 +91,11 @@ export default function App() {
     [ready, setReady] = useState(false);
   const [viewPdf, setViewPdf] = useState(false),
     [pdfPage, setPdfPage] = useState(1),
-    [pdfReviewJump, setPdfReviewJump] = useState(0);
+    [pdfReviewTarget, setPdfReviewTarget] = useState<{
+      auditAssetId: string;
+      page: number;
+      glyph?: PdfSourceRegion;
+    }>();
   const [zoom, setZoom] = useState(0.9),
     [scale, setScale] = useState(42),
     [followScore, setFollowScore] = useState(true),
@@ -1393,10 +1398,15 @@ export default function App() {
               <PdfRecognitionNotice
                 gaps={pdfReview}
                 locale={locale}
-                onOpenPage={(page) => {
+                onOpenPage={(page, glyph) => {
                   setPdfPage(page);
                   setViewPdf(true);
-                  setPdfReviewJump((jump) => jump + 1);
+                  if (project.scoreConversion)
+                    setPdfReviewTarget({
+                      auditAssetId: project.scoreConversion.auditAssetId,
+                      page,
+                      glyph,
+                    });
                 }}
               />
             )}
@@ -1406,6 +1416,7 @@ export default function App() {
                 aria-pressed={viewPdf}
                 onClick={() => {
                   setPdfPage(1);
+                  setPdfReviewTarget(undefined);
                   setViewPdf(!viewPdf);
                 }}
               >
@@ -1423,7 +1434,11 @@ export default function App() {
                 page={pdfPage}
                 onPageChange={setPdfPage}
                 regions={pdfReview?.regions}
-                reviewJump={pdfReviewJump}
+                reviewTarget={
+                  pdfReviewTarget?.auditAssetId === project.scoreConversion?.auditAssetId
+                    ? pdfReviewTarget
+                    : undefined
+                }
                 progress={
                   pdfActivity?.projectId === project.id &&
                   pdfActivity.sourceId === project.pdfSource?.id
