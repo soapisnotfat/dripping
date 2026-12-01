@@ -15,31 +15,39 @@ export async function pdfFiles(project: Project): Promise<File[]> {
     }),
   );
 }
-export async function unrecognizedPdfPages(
-  projectId: string,
-  auditAssetId: string,
-): Promise<number[]> {
+export async function pdfRecognitionGaps(projectId: string, auditAssetId: string) {
   const asset = await getAsset(auditAssetId);
   if (asset.projectId !== projectId) throw Error('PDF conversion audit project mismatch');
   const audit: { pages?: unknown[]; recognition?: { metadata?: unknown[] } } | null = JSON.parse(
     await asset.blob.text(),
   );
-  if (!Array.isArray(audit?.pages) || !Array.isArray(audit.recognition?.metadata)) return [];
-  const unread = new Set<number>();
+  if (!Array.isArray(audit?.pages) || !Array.isArray(audit.recognition?.metadata))
+    return { skipped: [], partial: [] };
+  const skipped = new Set<number>(),
+    partial = new Set<number>();
   for (const record of audit.recognition.metadata) {
-    const item = record as { kind?: string; source?: string; page?: number } | null;
-    // SheetScan records this fallback only when the Worker returned no staff layout for the page.
+    const item = record as {
+      kind?: string;
+      status?: string;
+      source?: string;
+      page?: number;
+    } | null;
     if (
-      item?.kind === 'staff-evidence' &&
-      item.source === 'horizontal-five-line-image' &&
-      typeof item.page === 'number' &&
-      Number.isInteger(item.page) &&
-      item.page >= 0 &&
-      item.page < audit.pages.length
+      item?.source !== 'horizontal-five-line-image' ||
+      typeof item.page !== 'number' ||
+      !Number.isInteger(item.page) ||
+      item.page < 0 ||
+      item.page >= audit.pages.length
     )
-      unread.add(item.page + 1);
+      continue;
+    // The staff-evidence fallback runs only when the Worker returned no layout for the page.
+    if (item.kind === 'staff-evidence') skipped.add(item.page + 1);
+    if (item.kind === 'staff-coverage' && item.status === 'partial') partial.add(item.page + 1);
   }
-  return [...unread].sort((a, b) => a - b);
+  return {
+    skipped: [...skipped].sort((a, b) => a - b),
+    partial: [...partial].filter((page) => !skipped.has(page)).sort((a, b) => a - b),
+  };
 }
 
 export function attachPdfScore(
