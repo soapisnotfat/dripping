@@ -18,6 +18,8 @@ Prepared files are generated in ignored `public/vendor/sheetscan/`; verified dow
 
 Conversion produces MusicXML in memory. After the normal parser accepts it, only the new score and audit assets attach to the latest revision of that same project/source. Rename, mix and newly added audio are preserved. Switching projects pauses the old job; reloads and pending/failed backups offer explicit Retry without discarding the original PDF. Both pending and complete backups remap source references. Export offers current MusicXML and original PDFs independently. Download percentages describe a resource with a known byte total; page-entry counts and unknown phases do not claim overall completion.
 
+In the recognition notice, select a page number to open that page of the original PDF.
+
 ## Browser bootstrap
 
 JSPI is preferred. For a new browser without JSPI, the host service worker can establish COOP/COEP isolation with one bootstrap reload before React mounts or any files can be selected. A session guard prevents loops. Existing controlled tabs and waiting updates stay in the normal explicit save/update flow. The SDK never registers a service worker or reloads the page. Simulated non-JSPI Chrome is a shared-memory bridge test, not a physical Safari/iOS qualification.
