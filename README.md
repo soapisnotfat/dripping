@@ -52,13 +52,7 @@ npm run dev
 
 Open the address printed in the terminal, usually `http://127.0.0.1:5173`. The first start prepares pinned PDF recognition resources and downloads missing files; it needs network access and may take longer than later starts.
 
-```sh
-npm run check  # TypeScript
-npm test       # Unit and regression tests
-npm run build  # Production site in dist/
-```
-
-For code navigation, formatting, browser checks, and build details, see [development](docs/development.md).
+See the [development checks](docs/development.md#setup-and-commands) for testing and building.
 
 ## Documentation
 

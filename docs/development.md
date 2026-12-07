@@ -4,30 +4,11 @@
 
 ## Setup and commands
 
-Use **Node.js 22.12.0 or later** and npm. The exact commands and dependency versions are in [package.json](../package.json) and [package-lock.json](../package-lock.json).
+Follow the [README quickstart](../README.md#run-locally). [package.json](../package.json) defines the Node requirement and runnable scripts. Development startup and production builds both verify and prepare the [pinned PDF assets](pdf-import.md).
 
-```sh
-npm ci
-npm run dev
-```
+The [Check workflow](../.github/workflows/ci.yml) runs formatting, tests, and the production build. For faster local feedback, run `npm run check` for TypeScript or `npm run test:watch` while editing tests. `npm run format` applies the repository's [formatting scope](../.prettierignore).
 
-`npm run dev` serves the app on `127.0.0.1`, normally port 5173. Both development startup and production builds run [prepare-sheetscan.mjs](../scripts/prepare-sheetscan.mjs). On an empty cache, it downloads the pinned model archives and runtime assets, verifies their checksums, and prepares same-origin static files. No local recognition service is needed. See [PDF import](pdf-import.md) for the resource layout.
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Prepare recognition resources and start Vite |
-| `npm run check` | Run TypeScript checks |
-| `npm run format` | Format first-party source, tests, scripts, and configuration |
-| `npm run format:check` | Check that formatting without writing changes |
-| `npm test` | Run the Vitest unit and regression suite |
-| `npm run test:omr` | Run the frozen PDF recognition and tuplet test set in Chromium. See [setup and baseline](../tests/fixtures/omr-v1/README.md). |
-| `npm run test:watch` | Run Vitest in watch mode |
-| `npm run build` | Prepare resources, check TypeScript, build the site, then generate notices and offline cache |
-| `npm run preview` | Serve the existing production build locally |
-
-Formatting uses the pinned Prettier version. Vendored files, generated resources, dependency lockfiles, and Markdown are outside its scope.
-
-For a production check, run `npm run build` followed by `npm run preview`. Publish the entire `dist/` directory; see [deployment](deployment.md).
+Run `npm run test:omr` for the frozen PDF regressions after following the [Chromium setup](../tests/fixtures/omr-v1/README.md). For a production smoke check, run `npm run build` then `npm run preview`. See [deployment](deployment.md) for static hosting.
 
 ## Repository map
 
